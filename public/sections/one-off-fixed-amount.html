@@ -2,219 +2,447 @@
   <div class="">
     <!-- Header -->
     <div class="px-6 py-2 flex flex-wrap gap-2 items-center justify-between">
-        <div class="flex items-center">
-            <h1 class="text-xl font-semibold">One-Off Fixed Amount By Rank Management</h1>
-        </div>
-            <!-- Add Button -->
-        <div class="mb-2 flex flex-wrap gap-2 justify-end">
-            <button id="showFormBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">+ Add New
-            </button>
-            <button id="generateReportBtn" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
-            <i class="fas fa-file-alt mr-2"></i>Generate Report</button>
-        </div>
+      <div class="flex items-center">
+        <h1 class="text-xl font-semibold">
+          One-Off Fixed Amount By Rank Management
+        </h1>
+      </div>
+      <!-- Add Button -->
+      <div class="mb-2 flex flex-wrap gap-2 justify-end">
+        <button
+          id="showFormBtn"
+          class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+        >
+          + Add New
+        </button>
+        <button
+          id="generateReportBtn"
+          class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700"
+        >
+          <i class="fas fa-file-alt mr-2"></i>Generate Report
+        </button>
+      </div>
     </div>
 
     <div class="p-6">
-        <!-- Hidden Form -->
-        <div id="rankAmountForm" class="hidden mb-2">
-            <!-- Description Section -->
-            <div class="mb-2">
-                <label class="block text-md font-bold text-gray-700 mb-2">Description or Type</label>
-                <select id="description" class="w-full lg:w-1/2 md:w-2/3 border-2 border-green-500 bg-transparent rounded px-3 py-2 text-sm focus:border-green-600 focus:outline-none">
-                    <option value="" disabled selected>Select Description / Type</option>
-                    <!-- populated-->
-                </select>
-            </div>
-
-            <!-- Rank Grid -->
-            <div class="mb-4">
-                <h3 class="text-lg lg:text-lg font-bold text-green-700 mb-2">Set One-Off Fixed Amounts by Rank</h3>
-                
-                <!-- First Row -->
-                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-4">
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Trainee</label>
-                        <input type="number" id="trainee" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">OS</label>
-                        <input type="number" id="os" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">SM</label>
-                        <input type="number" id="sm" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">AB</label>
-                        <input type="number" id="ab" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">LS</label>
-                        <input type="number" id="ls" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">PO</label>
-                        <input type="number" id="po" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                </div>
-
-                <!-- Second Row -->
-                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 border-b-2 pb-4">
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">WO</label>
-                        <input type="number" id="wo" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">MWO</label>
-                        <input type="number" id="mwo" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">CADET</label>
-                        <input type="number" id="cadet" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">NWO</label>
-                        <input type="number" id="nwo" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1"></label>
-                        <div class="border border-transparent rounded px-2 py-1 text-xs"></div>
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1"></label>
-                        <div class="border border-transparent rounded px-2 py-1 text-xs"></div>
-                    </div>
-                </div>
-
-                <!-- Third Row -->
-                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 pt-2 mb-4">
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">MIDSHIPMAN</label>
-                        <input type="number" id="midshipman" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">S/Lt</label>
-                        <input type="number" id="slt" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Lt</label>
-                        <input type="number" id="lt" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Lt/Cdr</label>
-                        <input type="number" id="ltcdr" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Cdr</label>
-                        <input type="number" id="cdr" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Capt</label>
-                        <input type="number" id="capt" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                </div>
-
-                <!-- Fourth Row -->
-                <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Cdre</label>
-                        <input type="number" id="cdre" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">R/Adm</label>
-                        <input type="number" id="radm" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">V/Adm</label>
-                        <input type="number" id="vadm" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Adm</label>
-                        <input type="number" id="adm" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Contract</label>
-                        <input type="number" id="contract" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                    <div class="flex flex-col">
-                        <label class="text-xs font-semibold text-gray-700 mb-1">Rtd Officers</label>
-                        <input type="number" id="rtdofficers" class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none" placeholder="0">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Form Buttons -->
-            <div class="flex justify-end gap-2">
-                <button id="saveBtn" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Save</button>
-                <button id="cancelBtn" class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500">Cancel</button>
-            </div>
+      <!-- Hidden Form -->
+      <div id="rankAmountForm" class="hidden mb-2">
+        <!-- Description Section -->
+        <div class="mb-2">
+          <label class="block text-md font-bold text-gray-700 mb-2"
+            >Description or Type</label
+          >
+          <select
+            id="description"
+            class="w-full lg:w-1/2 md:w-2/3 border-2 border-green-500 bg-transparent rounded px-3 py-2 text-sm focus:border-green-600 focus:outline-none"
+          >
+            <option value="" disabled selected>
+              Select Description / Type
+            </option>
+            <!-- populated-->
+          </select>
         </div>
 
-        <!-- Table -->
-        <div class="overflow-x-auto">
-            <table class="min-w-full border border-gray-200 rounded-lg text-sm">
-                <thead class="bg-green-100 text-green-900">
-                    <tr>
-                        <th class="border px-4 py-3 text-left">Description</th>
-                        <th class="border px-4 py-3 text-center">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="rankAmountTable" class="text-center"></tbody>
-            </table>
+        <!-- Rank Grid -->
+        <div class="mb-4">
+          <h3 class="text-lg lg:text-lg font-bold text-green-700 mb-2">
+            Set One-Off Fixed Amounts by Rank
+          </h3>
+
+          <!-- First Row -->
+          <div
+            class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-4"
+          >
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >1</label
+              >
+              <input
+                type="number"
+                id="1"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">2</label>
+              <input
+                type="number"
+                id="2"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">3</label>
+              <input
+                type="number"
+                id="3"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">4</label>
+              <input
+                type="number"
+                id="4"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">5</label>
+              <input
+                type="number"
+                id="5"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">6</label>
+              <input
+                type="number"
+                id="6"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Second Row -->
+          <div
+            class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 border-b-2 pb-4"
+          >
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">7</label>
+              <input
+                type="number"
+                id="7"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >8</label
+              >
+              <input
+                type="number"
+                id="8"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >9</label
+              >
+              <input
+                type="number"
+                id="9"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >10</label
+              >
+              <input
+                type="number"
+                id="10"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"></label>
+              <div
+                class="border border-transparent rounded px-2 py-1 text-xs"
+              ></div>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"></label>
+              <div
+                class="border border-transparent rounded px-2 py-1 text-xs"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Third Row -->
+          <div
+            class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 pt-2 mb-4"
+          >
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >11</label
+              >
+              <input
+                type="number"
+                id="11"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >12</label
+              >
+              <input
+                type="number"
+                id="12"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1">13</label>
+              <input
+                type="number"
+                id="13"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >14</label
+              >
+              <input
+                type="number"
+                id="14"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >15</label
+              >
+              <input
+                type="number"
+                id="15"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >16</label
+              >
+              <input
+                type="number"
+                id="16"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          <!-- Fourth Row -->
+          <div class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >17</label
+              >
+              <input
+                type="number"
+                id="17"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >18</label
+              >
+              <input
+                type="number"
+                id="18"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >19</label
+              >
+              <input
+                type="number"
+                id="19"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >20</label
+              >
+              <input
+                type="number"
+                id="20"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >21</label
+              >
+              <input
+                type="number"
+                id="21"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-xs font-semibold text-gray-700 mb-1"
+                >22</label
+              >
+              <input
+                type="number"
+                id="22"
+                class="border border-gray-300 rounded px-2 py-1 text-xs focus:border-green-500 focus:outline-none"
+                placeholder="0"
+              />
+            </div>
+          </div>
         </div>
+
+        <!-- Form Buttons -->
+        <div class="flex justify-end gap-2">
+          <button
+            id="saveBtn"
+            class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
+          >
+            Save
+          </button>
+          <button
+            id="cancelBtn"
+            class="bg-gray-400 text-white px-6 py-2 rounded hover:bg-gray-500"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full border border-gray-200 rounded-lg text-sm">
+          <thead class="bg-green-100 text-green-900">
+            <tr>
+              <th class="border px-4 py-3 text-left">Code</th>
+              <th class="border px-4 py-3 text-left">Description</th>
+              <th class="border px-4 py-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rankAmountTable" class="text-center"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Success Modal -->
-<div id="successModal" class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+<div
+  id="successModal"
+  class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
+>
   <div class="bg-white p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
     <h3 class="text-lg font-semibold mb-2 text-blue-600">Success!</h3>
-      <p class="mb-4 text-gray-700">Your changes have been saved successfully!</p>
-      <button id="closeSuccessModal" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">OK</button>
+    <p class="mb-4 text-gray-700">Your changes have been saved successfully!</p>
+    <button
+      id="closeSuccessModal"
+      class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+    >
+      OK
+    </button>
   </div>
 </div>
 
 <!-- View Modal -->
-<div id="viewModal" class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-  <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl mx-4 max-h-screen overflow-y-auto">
+<div
+  id="viewModal"
+  class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
+>
+  <div
+    class="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl mx-4 max-h-screen overflow-y-auto"
+  >
     <div class="flex justify-between items-center mb-4">
-      <h3 class="text-lg font-semibold text-green-600">One-Off Fixed Amount by Rank Details</h3>
+      <h3 class="text-lg font-semibold text-green-600">
+        One-Off Fixed Amount by Rank Details
+      </h3>
       <button id="closeViewModal" class="text-gray-400 hover:text-gray-600">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        <svg
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          ></path>
         </svg>
       </button>
     </div>
-   <div id="viewContent"></div>
+    <div id="viewContent"></div>
   </div>
 </div>
 
 <!-- Alert Modal -->
-<div id="alertModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50">
+<div
+  id="alertModal"
+  class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden z-50"
+>
   <div class="bg-white rounded-lg shadow-xl max-w-sm w-full p-6 text-center">
-    <h3 id="alertTitle" class="text-lg font-semibold text-gray-800 mb-2">Alert!</h3>
+    <h3 id="alertTitle" class="text-lg font-semibold text-gray-800 mb-2">
+      Alert!
+    </h3>
     <p id="alertMessage" class="text-gray-600 mb-4"></p>
-    <button id="alertOkBtn" 
-      class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+    <button
+      id="alertOkBtn"
+      class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+    >
       OK
     </button>
   </div>
 </div>
 
 <!-- Confirm Delete Modal -->
-<div id="sectionConfirmModal" class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+<div
+  id="sectionConfirmModal"
+  class="hidden fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
+>
   <div class="bg-white p-6 rounded-lg shadow-xl max-w-md w-full mx-4">
     <h3 class="text-lg font-semibold text-yellow-600 mb-2">Confirm Delete</h3>
-    <p id="confirmMessage" class="mb-4 text-gray-700">Are you sure you want to delete this section command?</p>
+    <p id="confirmMessage" class="mb-4 text-gray-700">
+      Are you sure you want to delete this section command?
+    </p>
     <div class="flex justify-end gap-2">
-      <button id="cancelSectionDelete" class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500">Cancel</button>
-      <button id="sectionConfirmAction" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Delete</button>
+      <button
+        id="cancelSectionDelete"
+        class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
+      >
+        Cancel
+      </button>
+      <button
+        id="sectionConfirmAction"
+        class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+      >
+        Delete
+      </button>
     </div>
   </div>
 </div>
 
 <script>
+  const auth = window.authService;
   let editingIndex = null;
   let data = [];
   let oneoffData = [];
@@ -226,21 +454,27 @@
   const cancelBtn = document.getElementById("cancelBtn");
   const tableBody = document.getElementById("rankAmountTable");
 
-  async function loadDropdown(endpoint, elementId, valueField, textField, placeholder) {
+  async function loadDropdown(
+    endpoint,
+    elementId,
+    valueField,
+    textField,
+    placeholder,
+  ) {
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/reference/${endpoint}`, {   
+      const token = localStorage.getItem("token");
+      const response = await auth.fetchWithAuth(`/reference/${endpoint}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}` 
-        }
+          Authorization: `Bearer ${token}`,
+        },
       });
       const data = await response.json();
       const dropdown = document.getElementById(elementId);
       if (!dropdown) return;
       dropdown.innerHTML = `<option value="">${placeholder}</option>`;
-      data.forEach(item => {
+      data.forEach((item) => {
         const option = document.createElement("option");
         option.value = item[valueField];
         option.textContent = item[textField];
@@ -255,40 +489,66 @@
 
   async function loadAllDropdowns() {
     const promises = [
-      loadDropdown("oneoff", "description", "one_type", "one_type", "Select One-Off Type")
-    ]
+      loadDropdown(
+        "oneoff",
+        "description",
+        "one_type",
+        "one_type",
+        "Select One-Off Type",
+      ),
+    ];
     await Promise.all(promises);
   }
 
   const rankFields = [
-  'trainee', 'os', 'sm', 'ab', 'ls', 'po', 'wo', 'mwo', 'cadet', 'nwo',
-  'midshipman', 'slt', 'lt', 'ltcdr', 'cdr', 'capt', 'cdre', 'radm', 'vadm', 'adm', 'contract', 'rtdofficers'
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
   ];
 
   // Map frontend rank fields -> backend DB columns
   const rankFieldMap = {
-    trainee: "one_amount01",
-    os: "one_amount02",
-    sm: "one_amount03",
-    ab: "one_amount04",
-    ls: "one_amount05",
-    po: "one_amount06",
-    wo: "one_amount07",
-    mwo: "one_amount08",
-    cadet: "one_amount09",
-    nwo: "one_amount10",
-    midshipman: "one_amount11",
-    slt: "one_amount12",
-    lt: "one_amount13",
-    ltcdr: "one_amount14",
-    cdr: "one_amount15",
-    capt: "one_amount16",
-    cdre: "one_amount17",
-    radm: "one_amount18",
-    vadm: "one_amount19",
-    adm: "one_amount20",
-    contract: "one_amount21",
-    rtdofficers: "one_amount22"
+    1: "one_amount01",
+    2: "one_amount02",
+    3: "one_amount03",
+    4: "one_amount04",
+    5: "one_amount05",
+    6: "one_amount06",
+    7: "one_amount07",
+    8: "one_amount08",
+    9: "one_amount09",
+    10: "one_amount10",
+    11: "one_amount11",
+    12: "one_amount12",
+    13: "one_amount13",
+    14: "one_amount14",
+    15: "one_amount15",
+    16: "one_amount16",
+    17: "one_amount17",
+    18: "one_amount18",
+    19: "one_amount19",
+    20: "one_amount20",
+    21: "one_amount21",
+    22: "one_amount22",
   };
 
   // Reusable Confirm Modal
@@ -341,14 +601,15 @@
   // Transform DB → frontend
   function transformFromBackend(item) {
     const ranks = {};
-    rankFields.forEach(rank => {
+    rankFields.forEach((rank) => {
       ranks[rank] = item[rankFieldMap[rank]] || 0;
     });
     return {
       one_type: item.one_type,
+      description: item.description,
       createdby: item.createdby,
       datecreated: item.datecreated,
-      ranks
+      ranks,
     };
   }
 
@@ -357,7 +618,7 @@
     const payload = {
       one_type: item.one_type,
     };
-    rankFields.forEach(rank => {
+    rankFields.forEach((rank) => {
       payload[rankFieldMap[rank]] = item.ranks[rank] || 0;
     });
     return payload;
@@ -381,15 +642,15 @@
 
     try {
       const token = localStorage.getItem("token");
-      
+
       // Build URL with optional excludeType parameter
       let url = `/oneoffrank/check/${field}/${encodeURIComponent(value)}`;
       if (excludeType) {
         url += `?exclude=${excludeType}`;
       }
-      
-      const res = await fetch(url, {
-        headers: { "Authorization": `Bearer ${token}` }
+
+      const res = await auth.fetchWithAuth(url, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (!res.ok) {
@@ -412,9 +673,8 @@
   }
 
   document.getElementById("description")?.addEventListener("blur", function () {
-      checkDuplicate(this, "one_type");
+    checkDuplicate(this, "one_type");
   });
-
 
   //  helper: get token
   function getToken() {
@@ -427,8 +687,8 @@
       // Load dropdowns first
       await loadAllDropdowns();
 
-      const res = await fetch("/oneoffrank", {
-        headers: { "Authorization": `Bearer ${getToken()}`}
+      const res = await auth.fetchWithAuth("/oneoffrank", {
+        headers: { Authorization: `Bearer ${getToken()}` },
       });
       const result = await res.json();
       data = result.map(transformFromBackend);
@@ -439,71 +699,76 @@
   }
 
   // Make functions global
-  window.viewRow = function(index) {
+  window.viewRow = function (index) {
     const item = data[index];
     let html = `
       <div class="mb-4">
-          <h4 class="text-lg font-semibold text-gray-800 mb-2">Description: ${item.one_type}</h4>
+          <h4 class="text-lg font-semibold text-gray-800 mb-2">Description: ${item.description} (${item.one_type})</h4>
       </div>
       <div class="border-2 border-gray-300 rounded-lg p-4 bg-gray-50">
         <h5 class="font-semibold text-gray-700 mb-3">Fixed Amounts by Rank:</h5>
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 text-sm">
   `;
 
-  for (let rank in item.ranks) {
+    for (let rank in item.ranks) {
       const displayRank = rank.charAt(0).toUpperCase() + rank.slice(1);
-      const amount = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' }).format(item.ranks[rank]);
+      const amount = new Intl.NumberFormat("en-NG", {
+        style: "currency",
+        currency: "NGN",
+      }).format(item.ranks[rank]);
       html += `
           <div class="flex justify-between bg-white p-2 rounded border">
-              <span class="font-medium">${displayRank.replace(/([A-Z])/g, ' $1').trim()}:</span>
+              <span class="font-medium">${displayRank.replace(/([A-Z])/g, " $1").trim()}:</span>
               <span class="text-blue-600 font-semibold">${amount}</span>
           </div>
       `;
-  }
+    }
 
-  html += `</div></div>`;
+    html += `</div></div>`;
     document.getElementById("viewContent").innerHTML = html;
     document.getElementById("viewModal").classList.remove("hidden");
   };
 
   //Edit Row
-  window.editRow = async function(index) {
-      const item = data[index];
+  window.editRow = async function (index) {
+    const item = data[index];
 
-      // Store original values for comparison
-      originalData = {
-          one_type: item.one_type
-      };
+    // Store original values for comparison
+    originalData = {
+      one_type: item.one_type,
+    };
 
-      // Wait for dropdowns to load before setting values
-      await loadAllDropdowns();
+    // Wait for dropdowns to load before setting values
+    await loadAllDropdowns();
 
-      document.getElementById("description").value = item.description;
+    document.getElementById("description").value = item.description;
 
-      // Set the select dropdown value
-      const descriptionSelect = document.getElementById("description");
-      descriptionSelect.value = item.one_type;
-      descriptionSelect.disabled = true;
+    // Set the select dropdown value
+    const descriptionSelect = document.getElementById("description");
+    descriptionSelect.value = item.one_type;
+    descriptionSelect.disabled = true;
 
-      // Set all rank field values
-      rankFields.forEach(rank => {
-          document.getElementById(rank).value = item.ranks[rank] || 0;
-      });
+    // Set all rank field values
+    rankFields.forEach((rank) => {
+      document.getElementById(rank).value = item.ranks[rank] || 0;
+    });
 
-      editingIndex = index;
-      form.classList.remove("hidden");
+    editingIndex = index;
+    form.classList.remove("hidden");
   };
 
   //  Delete
-  window.deleteRow = async function(index) {
-    const confirmed = await showConfirmModal("Are you sure you want to delete this record?");
+  window.deleteRow = async function (index) {
+    const confirmed = await showConfirmModal(
+      "Are you sure you want to delete this record?",
+    );
     const item = data[index];
 
-    if(confirmed){
+    if (confirmed) {
       try {
-        await fetch(`/oneoffrank/${item.one_type}`, {
+        await auth.fetchWithAuth(`/oneoffrank/${item.one_type}`, {
           method: "DELETE",
-          headers: { "Authorization": `Bearer ${getToken()}` }
+          headers: { Authorization: `Bearer ${getToken()}` },
         });
         await loadData();
         openModal("Record deleted sucessfully", "successModal");
@@ -516,10 +781,12 @@
   };
 
   function renderTable() {
-  tableBody.innerHTML = data.map((item, index) => {
-      return `
+    tableBody.innerHTML = data
+      .map((item, index) => {
+        return `
           <tr class="hover:bg-gray-50">
               <td class="border px-4 py-2 text-left">${item.one_type}</td>
+              <td class="border px-4 py-2 text-left">${item.description}</td>
               <td class="border px-4 py-2 text-center">
                   <button onclick="viewRow(${index})" class="text-green-600 hover:text-green-800 mr-2 px-2 py-1 rounded hover:bg-green-50">View</button>
                   <button onclick="editRow(${index})" class="text-blue-600 hover:text-blue-800 mr-2 px-2 py-1 rounded hover:bg-blue-50">Edit</button>
@@ -527,22 +794,23 @@
               </td>
           </tr>
       `;
-  }).join("");
+      })
+      .join("");
   }
 
   renderTable();
 
   showFormBtn.addEventListener("click", () => {
-      form.classList.remove("hidden");
-      editingIndex = null;
-      document.getElementById('description').disabled = false;
-      clearForm();
+    form.classList.remove("hidden");
+    editingIndex = null;
+    document.getElementById("description").disabled = false;
+    clearForm();
   });
 
   cancelBtn.addEventListener("click", () => {
-  form.classList.add("hidden");
-  editingIndex = null;
-  clearForm();
+    form.classList.add("hidden");
+    editingIndex = null;
+    clearForm();
   });
 
   saveBtn.addEventListener("click", async () => {
@@ -559,16 +827,16 @@
     const currentOne_type = editingIndex;
 
     //perform duplicate checks only for changed fields
-    await checkDuplicate(one_typeInput, 'one_type', currentOne_type);
+    await checkDuplicate(one_typeInput, "one_type", currentOne_type);
 
     //check if any validation error exists
-    if(!one_typeInput.checkValidity()){
+    if (!one_typeInput.checkValidity()) {
       showAlert("Please fix the validation errors before saving.");
       return;
     }
 
     const ranks = {};
-    rankFields.forEach(rank => {
+    rankFields.forEach((rank) => {
       ranks[rank] = parseFloat(document.getElementById(rank).value) || 0;
     });
 
@@ -579,29 +847,35 @@
       if (editingIndex !== null) {
         //UPDATE
         const current = data[editingIndex];
-        const res = await fetch(`/oneoffrank/${current.one_type}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${getToken()}`
+        const res = await auth.fetchWithAuth(
+          `/oneoffrank/${current.one_type}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${getToken()}`,
+            },
+            body: JSON.stringify(payload),
           },
-          body: JSON.stringify(payload)
-        });
+        );
 
         if (!res.ok) throw new Error("Update failed");
 
         // keep frontend copy
-        data[editingIndex] = { one_type, ranks, createdDate: current.createdDate };
-
+        data[editingIndex] = {
+          one_type,
+          ranks,
+          createdDate: current.createdDate,
+        };
       } else {
         // CREATE
-        const res = await fetch("/oneoffrank/oneoffrank", {
+        const res = await auth.fetchWithAuth("/oneoffrank/oneoffrank", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${getToken()}`
+            Authorization: `Bearer ${getToken()}`,
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
         });
 
         if (!res.ok) throw new Error("Create failed");
@@ -610,7 +884,7 @@
         data.push({
           one_type,
           ranks,
-          createdDate: new Date().toISOString().split("T")[0]
+          createdDate: new Date().toISOString().split("T")[0],
         });
       }
 
@@ -620,8 +894,7 @@
       clearForm();
       openModal("Record Saved Sucessfully");
       editingIndex = null;
-      originalData =null;
-
+      originalData = null;
     } catch (err) {
       console.error("Save failed:", err);
       showAlert("Save failed, check console.");
@@ -629,13 +902,13 @@
   });
 
   function clearForm() {
-      document.getElementById("description").value = "";
-      rankFields.forEach(rank => {
-          const field = document.getElementById(rank);
-          if (field) {
-              field.value = "";
-          }
-      });
+    document.getElementById("description").value = "";
+    rankFields.forEach((rank) => {
+      const field = document.getElementById(rank);
+      if (field) {
+        field.value = "";
+      }
+    });
   }
 
   function openModal(message, modalId = "successModal") {
@@ -659,58 +932,58 @@
     document.getElementById(id).classList.add("hidden");
   }
 
-  document.getElementById('closeSuccessModal').addEventListener('click', () => {
-    closeModal('successModal');
+  document.getElementById("closeSuccessModal").addEventListener("click", () => {
+    closeModal("successModal");
   });
 
-  document.getElementById('closeViewModal').addEventListener('click', () => {
-    closeModal('viewModal');
+  document.getElementById("closeViewModal").addEventListener("click", () => {
+    closeModal("viewModal");
   });
 
   // Close modals when clicking outside
-  document.getElementById('successModal').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) closeModal('successModal');
+  document.getElementById("successModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeModal("successModal");
   });
 
-  document.getElementById('viewModal').addEventListener('click', (e) => {
-    if (e.target === e.currentTarget) closeModal('viewModal');
+  document.getElementById("viewModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeModal("viewModal");
   });
 
   //generate report functionality
   function generateReport() {
     const now = new Date();
-    const dateStr = now.toLocaleDateString('en-GB', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
+    const dateStr = now.toLocaleDateString("en-GB", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
     });
-    const timeStr = now.toLocaleTimeString('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
+    const timeStr = now.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
     });
-    
-    const generatedBy = localStorage.getItem('full_name') || 'System User';
-    
-    const printWindow = window.open('', '_blank');
+
+    const generatedBy = localStorage.getItem("full_name") || "System User";
+
+    const printWindow = window.open("", "_blank");
 
     // Group ranks by category
     const rankGroups = {
-        'Non-Commissioned Officers': ['trainee', 'os', 'sm', 'ab', 'ls', 'po', 'wo', 'mwo'],
-        'Cadets': ['cadet', 'nwo', 'midshipman'],
-        'Junior Officers': ['slt', 'lt', 'ltcdr'],
-        'Senior Officers': ['cdr', 'capt', 'cdre'],
-        'Flag Officers': ['radm', 'vadm', 'adm'],
-        'Special Categories': ['contract', 'rtdofficers']
+      "Non-Commissioned Officers": ["1", "2", "3", "4", "5", "6", "7", "8"],
+      Cadets: ["9", "10", "11"],
+      "Junior Officers": ["12", "13", "14"],
+      "Senior Officers": ["15", "16", "17"],
+      "Flag Officers": ["18", "19", "20"],
+      "Special Categories": ["21", "22"],
     };
 
     const formatCurrency = (amount) => {
-        if (!amount) return '-';
-        return new Intl.NumberFormat('en-NG', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(amount);
+      if (!amount) return "-";
+      return new Intl.NumberFormat("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(amount);
     };
 
     const printContent = `
@@ -905,13 +1178,17 @@
                 </div>
             </div>
 
-            ${data.map(item => `
+            ${data
+              .map(
+                (item) => `
                 <div class="element-section">
                     <div class="element-title">
-                        ${item.one_type}
+                        ${item.one_type} - ${item.description}
                     </div>
                     
-                    ${Object.entries(rankGroups).map(([groupName, ranks]) => `
+                    ${Object.entries(rankGroups)
+                      .map(
+                        ([groupName, ranks]) => `
                         <div class="rank-group">
                             <div class="group-title">${groupName}</div>
                             <table class="rank-table">
@@ -922,18 +1199,26 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    ${ranks.map(rank => `
+                                    ${ranks
+                                      .map(
+                                        (rank) => `
                                         <tr>
                                             <td>${rank.toUpperCase()}</td>
                                             <td class="amount">${formatCurrency(item.ranks[rank])}</td>
                                         </tr>
-                                    `).join('')}
+                                    `,
+                                      )
+                                      .join("")}
                                 </tbody>
                             </table>
                         </div>
-                    `).join('')}
+                    `,
+                      )
+                      .join("")}
                 </div>
-            `).join('')}
+            `,
+              )
+              .join("")}
 
             <div class="footer">
                 <p>Generated by: <strong>${generatedBy}</strong></p>
@@ -946,18 +1231,16 @@
     printWindow.document.write(printContent);
     printWindow.document.close();
 
-    printWindow.onload = function() {
-        printWindow.print();
+    printWindow.onload = function () {
+      printWindow.print();
     };
   }
-  
+
   // Add event listener to generate report button
-  document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+  document
+    .getElementById("generateReportBtn")
+    .addEventListener("click", generateReport);
 
   loadData();
   loadAllDropdowns();
 </script>
-
-
-
-

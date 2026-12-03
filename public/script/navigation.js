@@ -463,11 +463,11 @@ class NavigationSystem {
     }
     
     // Update page title
-    document.title = 'DIA — Dashboard';
+    document.title = 'NAVY — Dashboard';
   }
 
   updateHistory(sectionId, sectionName) {
-    document.title = `DIA — ${sectionName}`;
+    document.title = `NAVY — ${sectionName}`;
     // Store both sectionId and original sectionName in history state
     window.history.pushState(
       { 
@@ -564,5 +564,3 @@ document.addEventListener('DOMContentLoaded', function() {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = NavigationSystem;
 }
-
-

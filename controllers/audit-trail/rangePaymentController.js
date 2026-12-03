@@ -740,7 +740,7 @@ class RangePaymentController extends BaseReportController {
 
   async getDatabaseNameFromRequest(req) {
     const currentDb = req.current_class;
-    if (!currentDb) return 'MILITARY';
+    if (!currentDb) return 'OFFICERS';
 
     const [classInfo] = await pool.query(
       'SELECT classname FROM py_payrollclass WHERE db_name = ?',

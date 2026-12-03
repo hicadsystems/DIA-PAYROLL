@@ -1,3 +1,33 @@
+
+<style>
+  @keyframes grow-up {
+    0% { height: 0; bottom: 0; }
+    100% { height: 100%; bottom: 0; }
+  }
+  @keyframes grow-down {
+    0% { height: 0; top: 0; }
+    100% { height: 100%; top: 0; }
+  }
+  @keyframes expand {
+    0% { width: 0; left: 50%; transform: translate(-50%, -50%); }
+    100% { width: 100%; left: 0; transform: translateY(-50%); }
+  }
+  .animate-grow-up {
+    animation: grow-up 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    bottom: 0;
+  }
+  .animate-grow-down {
+    animation: grow-down 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    top: 0;
+  }
+  .animate-expand {
+    animation: expand 0.6s ease-in-out infinite alternate;
+  }
+</style>
+
+
 <div class="p-6">
   <!-- Header -->
   <div class="flex justify-between items-center mb-6">
@@ -38,13 +68,20 @@
   <!-- Content Area -->
   <div id="view-detail-content" class="min-h-[400px]">
     <div class="flex items-center justify-center py-12">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+      <div class="relative w-10 h-10">
+        <div class="absolute left-1 w-[6px] bg-green-600 rounded animate-grow-up"></div>
+        <div class="absolute right-1 w-[6px] bg-green-600 rounded animate-grow-down [animation-delay:0.3s]"></div>
+        <div
+          class="absolute top-1/2 left-1 h-[6px] bg-green-600 rounded animate-expand [animation-delay:0.6s] -translate-y-1/2">
+        </div>
+      </div>
       <span class="ml-3 text-gray-600 text-lg">Loading personnel details...</span>
     </div>
   </div>
 </div>
 
 <script>
+  const auth = window.authService;
 class ViewPersonnelManager {
   constructor() {
     this.currentEmployeeId = null;
@@ -248,11 +285,11 @@ class ViewPersonnelManager {
       return this.gradeStepData.displayValue;
     }
     
+    // Step could not be worked out: show the stored grade level as it is
     const emp = this.employeeData?.employee;
     if (!emp || !emp.gradelevel) return 'N/A';
-    
-    const gradeLevel = this.getFirstTwo(emp.gradelevel);
-    return `${gradeLevel}0`;
+
+    return String(emp.gradelevel);
   }
 
   getGradeStepTooltip() {
@@ -278,7 +315,7 @@ class ViewPersonnelManager {
     
     await Promise.all(endpoints.map(async endpoint => {
       try {
-        const res = await fetch(`/reference/${endpoint}`, {
+        const res = await auth.fetchWithAuth(`/reference/${endpoint}`, {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
@@ -368,7 +405,7 @@ class ViewPersonnelManager {
       const token = localStorage.getItem('token');
       const safeId = this.currentEmployeeId.replace(/\//g, '_SLASH_');
       
-      const response = await fetch(`/personnel/employees/${safeId}`, {
+      const response = await auth.fetchWithAuth(`/personnel/employees/${safeId}`, {
         headers: { 
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -485,7 +522,7 @@ class ViewPersonnelManager {
     const sectionTitleClass = "text-xl font-bold text-green-700 mb-4 pb-2 border-b border-green-200";
     const cardClass = "p-6 rounded-lg shadow-sm hover:shadow-lg transition duration-300";
 
-    // Helper: only render the green annotation span when the date is not N/A and value is valid
+    // Helper: only render the blue annotation span when the date is not N/A and value is valid
     const dateSpan = (label) =>
       label !== null && label !== undefined
         ? `<span class="text-md font-semibold text-green-500">(${label})</span>`
@@ -637,7 +674,7 @@ class ViewPersonnelManager {
         </div>
     `;
   }
-
+  
   renderNOKDetails() {
     let nokList = this.employeeData.nextOfKin || [];
     

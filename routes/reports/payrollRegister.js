@@ -3,7 +3,7 @@ const router = express.Router();
 const verifyToken = require('../../middware/authentication');
 const historicalReportMiddleware = require('../../middware/historicalReportsmiddleware');
 
-const reportsController = require('../../controllers/Reports/reportsControllers');
+const reportsController = require('../../controllers/Reports/payrollRegisterController');
 
 // PAYROLL REGISTER REPORT - DATA GENERATION (Returns JSON data)
 router.get('/generate', verifyToken, historicalReportMiddleware, reportsController.generatePayrollRegister.bind(reportsController));
@@ -15,5 +15,3 @@ router.post('/export/pdf', verifyToken, historicalReportMiddleware, reportsContr
 router.post('/export/excel', verifyToken, historicalReportMiddleware, reportsController.generatePayrollRegisterExcel.bind(reportsController));
 
 module.exports = router;
-
-

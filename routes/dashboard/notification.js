@@ -5,9 +5,11 @@ const path = require('path');
 const verifyToken  = require('../../middware/authentication');
 const { NOTIFICATIONS_DIR } = require('../../middware/notifications');
 
+const sanitizeUserId = (userId) => userId.replace(/\//g, 'SL');
+
 // Get notifications for current user
 router.get('/', verifyToken, (req, res) => {
-  const userId = req.user_id;
+  const userId = sanitizeUserId(req.user_id);
   const dbName = req.current_class;
   
   const notificationFile = path.join(NOTIFICATIONS_DIR, `${userId}_${dbName}.json`);
@@ -41,7 +43,7 @@ router.get('/', verifyToken, (req, res) => {
 
 // Clear notifications for current user
 router.delete('/delete', verifyToken, (req, res) => {
-  const userId = req.user_id;
+  const userId = sanitizeUserId(req.user_id);
   const dbName = req.current_class;
   
   const notificationFile = path.join(NOTIFICATIONS_DIR, `${userId}_${dbName}.json`);
@@ -65,15 +67,13 @@ router.delete('/delete', verifyToken, (req, res) => {
 
 // DELETE a single notification by its ID
 router.delete('/delete/:notificationId', verifyToken, (req, res) => {
-  const userId = req.user_id;
+  const userId = sanitizeUserId(req.user_id);
   const dbName = req.current_class;
-  const notificationIdToDelete = req.params.notificationId; // Get the ID from the URL parameter
+  const notificationIdToDelete = req.params.notificationId;
 
-  // Construct the unique file path for the user's notifications
   const notificationFile = path.join(NOTIFICATIONS_DIR, `${userId}_${dbName}.json`);
 
   try {
-    // Check if the file exists before attempting to read it
     if (!fs.existsSync(notificationFile)) {
       return res.status(404).json({
         success: false,
@@ -88,13 +88,11 @@ router.delete('/delete/:notificationId', verifyToken, (req, res) => {
         notifications = [];
     }
 
-
     const initialLength = notifications.length;
     const updatedNotifications = notifications.filter(
       (notification) => notification.id.toString() !== notificationIdToDelete.toString()
     );
 
-    // Check if a notification was actually removed
     if (updatedNotifications.length === initialLength) {
       return res.status(404).json({
         success: false,
@@ -119,5 +117,3 @@ router.delete('/delete/:notificationId', verifyToken, (req, res) => {
 });
 
 module.exports = router;
-
-

@@ -15,5 +15,3 @@ router.post('/export/pdf', verifyToken, historicalReportMiddleware, reportsContr
 router.post('/export/excel', verifyToken, historicalReportMiddleware, reportsController.generatePaymentsDeductionsByBankExcel.bind(reportsController));
 
 module.exports = router;
-
-

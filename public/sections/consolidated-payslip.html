@@ -1,647 +1,912 @@
-<!-- Consolidated Payslip Section -->
+<style>
+  @keyframes grow-up {
+    0% {
+      height: 0;
+      bottom: 0;
+    }
+
+    100% {
+      height: 100%;
+      bottom: 0;
+    }
+  }
+
+  @keyframes grow-down {
+    0% {
+      height: 0;
+      top: 0;
+    }
+
+    100% {
+      height: 100%;
+      top: 0;
+    }
+  }
+
+  @keyframes expand {
+    0% {
+      width: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    100% {
+      width: 100%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+  }
+
+  .animate-grow-up {
+    animation: grow-up 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    bottom: 0;
+  }
+
+  .animate-grow-down {
+    animation: grow-down 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    top: 0;
+  }
+
+  .animate-expand {
+    animation: expand 0.6s ease-in-out infinite alternate;
+  }
+</style>
+
 <section class="items border rounded-lg m-6 max-w-lg mr-auto p-6 mx-auto">
-  <h2 class="text-xl text-center border-b font-bold text-green-600 mb-4">Generate Consolidated Payslip</h2>
+  <h2 class="text-xl text-center border-b font-bold text-green-600 mb-4">
+    Generate Consolidated Payslip
+  </h2>
 
-    <form id="consolidatedPayslipForm" class="space-y-4">
-      <!-- Radio selection -->
+  <form id="consolidatedPayslipForm" class="space-y-4">
+    <div>
+      <label class="block font-medium mb-2">Select People</label>
+      <div class="flex space-x-4">
+        <label class="flex text-sm items-center space-x-2">
+          <input type="radio" name="people" value="all" checked /><span
+            >All</span
+          >
+        </label>
+        <label class="flex text-sm items-center space-x-2">
+          <input type="radio" name="people" value="specific" /><span
+            >Specific</span
+          >
+        </label>
+        <label class="flex text-sm items-center space-x-2">
+          <input type="radio" name="people" value="individual" /><span
+            >Individual</span
+          >
+        </label>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
       <div>
-        <label class="block font-medium mb-2">Select People</label>
-        <div class="flex space-x-4">
-          <label class="flex text-sm items-center space-x-2">
-            <input type="radio" name="people" value="all" checked>
-            <span>All</span>
-          </label>
-          <label class="flex text-sm items-center space-x-2">
-            <input type="radio" name="people" value="specific">
-            <span>Specific</span>
-          </label>
-          <label class="flex text-sm items-center space-x-2">
-            <input type="radio" name="people" value="individual">
-            <span>Individual</span>
-          </label>
-        </div>
+        <label for="consStartNo" class="block text-sm font-medium mb-1"
+          >Start Service No</label
+        >
+        <input
+          type="text"
+          id="consStartNo"
+          name="consStartNo"
+          class="w-full border rounded px-3 py-2 focus:ring focus:ring-green-300"
+          disabled
+        />
       </div>
-
-      <!-- Service Number Inputs - Side by Side -->
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="consStartNo" class="block text-sm font-medium mb-1">Start Service No</label>
-          <input type="text" id="consStartNo" name="consStartNo"
-            class="w-full border rounded px-3 py-2 focus:ring focus:ring-green-300" disabled />
-        </div>
-
-        <div>
-          <label for="consEndNo" class="block text-sm font-medium mb-1">End Service No</label>
-          <input type="text" id="consEndNo" name="consEndNo"
-            class="w-full border rounded px-3 py-2 focus:ring focus:ring-green-300" disabled />
-        </div>
-      </div>
-
-      <!-- Payroll Class with Year and Month on Same Line -->
       <div>
-        <label for="consPayrollClass" class="block text-sm font-medium mb-1">Payroll Class</label>
-        <div class="grid grid-cols-3 gap-3">
-          <div class="col-span-1">
-            <select id="consPayrollClass" name="consPayrollClass"
-              class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
-            </select>
-          </div>
-          
-          <div class="col-span-1">
-            <input type="number" id="consYear" name="consYear" placeholder="Year"
-              class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent" 
-              min="2000" max="2100" value="" />
-          </div>
-          
-          <div class="col-span-1">
-            <select id="consMonth" name="consMonth"
-              class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
-              <option value="">Month</option>
-              <option value="01">January</option>
-              <option value="02">February</option>
-              <option value="03">March</option>
-              <option value="04">April</option>
-              <option value="05">May</option>
-              <option value="06">June</option>
-              <option value="07">July</option>
-              <option value="08">August</option>
-              <option value="09">September</option>
-              <option value="10">October</option>
-              <option value="11">November</option>
-              <option value="12">December</option>
-            </select>
-          </div>
+        <label for="consEndNo" class="block text-sm font-medium mb-1"
+          >End Service No</label
+        >
+        <input
+          type="text"
+          id="consEndNo"
+          name="consEndNo"
+          class="w-full border rounded px-3 py-2 focus:ring focus:ring-green-300"
+          disabled
+        />
+      </div>
+    </div>
+
+    <div>
+      <label for="consPayrollClass" class="block text-sm font-medium mb-1"
+        >Payroll Class</label
+      >
+      <div class="grid grid-cols-3 gap-3">
+        <div class="col-span-1">
+          <select
+            id="consPayrollClass"
+            name="consPayrollClass"
+            class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          ></select>
+        </div>
+        <div class="col-span-1">
+          <input
+            type="number"
+            id="consYear"
+            name="consYear"
+            placeholder="Year"
+            class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            min="2000"
+            max="2100"
+            value=""
+          />
+        </div>
+        <div class="col-span-1">
+          <select
+            id="consMonth"
+            name="consMonth"
+            class="w-full bg-transparent border border-green-500 rounded px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">Month</option>
+            <option value="01">January</option>
+            <option value="02">February</option>
+            <option value="03">March</option>
+            <option value="04">April</option>
+            <option value="05">May</option>
+            <option value="06">June</option>
+            <option value="07">July</option>
+            <option value="08">August</option>
+            <option value="09">September</option>
+            <option value="10">October</option>
+            <option value="11">November</option>
+            <option value="12">December</option>
+          </select>
         </div>
       </div>
+    </div>
 
-      <!-- Output Format -->
-      <div>
-        <label class="block font-medium mb-2">Output Format</label>
-        <div class="flex space-x-4">
-          <label class="flex text-sm items-center space-x-2">
-            <input type="radio" name="consFormat" value="pdf" checked>
-            <span>PDF</span>
-          </label>
-          <label class="flex text-sm items-center space-x-2">
-            <input type="radio" name="consFormat" value="excel">
-            <span>Excel</span>
-          </label>
-        </div>
+    <div>
+      <label class="block font-medium mb-2">Output Format</label>
+      <div class="flex space-x-4">
+        <label class="flex text-sm items-center space-x-2">
+          <input type="radio" name="consFormat" value="pdf" checked /><span
+            >PDF</span
+          >
+        </label>
+        <label class="flex text-sm items-center space-x-2">
+          <input type="radio" name="consFormat" value="excel" /><span
+            >Excel</span
+          >
+        </label>
       </div>
+    </div>
 
-      <!-- Buttons -->
-      <div class="flex gap-2 justify-end pt-2">
-        <button type="reset" id="consClearBtn"
-          class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">
-          Clear
-        </button>
-        <button type="button" id="consGenerateBtn"
-          class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-          Generate
-        </button>
-      </div>
-    </form>
+    <div class="flex gap-2 justify-end pt-2">
+      <button
+        type="reset"
+        id="consClearBtn"
+        class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
+      >
+        Clear
+      </button>
+      <button
+        type="button"
+        id="consGenerateBtn"
+        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+      >
+        Generate
+      </button>
+    </div>
+  </form>
 </section>
 
-
-<!-- Loading Indicator -->
-<div id="consLoadingIndicator" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+<!-- Loading -->
+<div
+  id="consLoadingIndicator"
+  class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+>
   <div class="bg-white rounded-lg shadow-lg w-80 p-6 text-center">
-    <div class="animate-spin h-10 w-10 border-4 border-green-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-  <span class="text-gray-700">Generating consolidated payslips...</span>
+    <div class="relative w-10 h-10 mx-auto mb-4">
+      <div
+        class="absolute left-1 w-[6px] bg-green-600 rounded animate-grow-up"
+      ></div>
+      <div
+        class="absolute right-1 w-[6px] bg-green-600 rounded animate-grow-down [animation-delay:0.3s]"
+      ></div>
+      <div
+        class="absolute top-1/2 left-1 h-[6px] bg-green-600 rounded animate-expand [animation-delay:0.6s] -translate-y-1/2"
+      ></div>
+    </div>
+    <span class="text-gray-700">Generating consolidated payslips...</span>
   </div>
 </div>
 
-<!-- Confirmation Modal -->
-<div id="consConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<!-- Confirm -->
+<div
+  id="consConfirmModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
   <div class="bg-white rounded-lg shadow-lg w-96 p-6">
-    <h3 class="text-lg font-semibold mb-4">Confirm Payslip Generation</h3>
-    <p class="mb-6 text-gray-700">Do you want to continue and generate consolidated payslips?</p>
-
+    <h3 class="text-lg font-semibold mb-4">Confirm Generation</h3>
+    <p class="mb-6 text-gray-700">
+      Do you want to continue and generate consolidated payslips?
+    </p>
     <div class="flex justify-end space-x-2">
-      <button id="consCancelBtn"
-        class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500">
+      <button
+        id="consCancelBtn"
+        class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500"
+      >
         Cancel
       </button>
-      <button id="consContinueBtn"
-        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+      <button
+        id="consContinueBtn"
+        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+      >
         Continue
       </button>
     </div>
   </div>
 </div>
 
-<!-- Success Modal -->
-<div id="consSuccessModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<!-- Success -->
+<div
+  id="consSuccessModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
   <div class="bg-white rounded-lg shadow-lg w-96 p-6 text-center">
-    <h3 class="text-lg font-semibold text-green-600 mb-4">Success</h3>
-    <p class="mb-6 text-gray-700" id="consSuccessMessage">Consolidated payslips generated successfully!</p>
-    <button id="consSuccessOkBtn"
-      class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+    <h3 class="text-lg font-semibold text-blue-600 mb-4">Success</h3>
+    <p class="mb-6 text-gray-700" id="consSuccessMessage">
+      Consolidated payslips generated successfully!
+    </p>
+    <button
+      id="consSuccessOkBtn"
+      class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+    >
       OK
     </button>
   </div>
 </div>
 
-<!-- Error Modal -->
-<div id="consErrorModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<!-- Error -->
+<div
+  id="consErrorModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+>
   <div class="bg-white rounded-lg shadow-lg w-96 p-6 text-center">
     <h3 class="text-lg font-semibold text-red-600 mb-4">Error</h3>
     <p class="mb-6 text-gray-700" id="consErrorMessage">An error occurred.</p>
-    <button id="consErrorOkBtn"
-      class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+    <button
+      id="consErrorOkBtn"
+      class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+    >
       OK
     </button>
   </div>
 </div>
 
-<!-- Preview Modal -->
-<div id="consPreviewModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
-  <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-    <div class="sticky top-0 bg-green-600 text-white p-4 flex justify-between items-center z-10">
-      <h3 class="text-lg font-bold">Payslip Preview</h3>
-      <button id="consClosePreviewBtn" class="text-white hover:text-gray-200">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
+<!-- Preview Modal — same design as payslip.html -->
+<div
+  id="consPreviewModal"
+  class="hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4"
+>
+  <div
+    class="bg-gray-50 rounded-lg shadow-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
+  >
+    <div
+      class="sticky top-0 bg-navy px-6 py-2 flex justify-between items-center"
+    >
+      <h3 class="text-lg font-semibold text-white">
+        Consolidated Payslip Preview
+      </h3>
+      <button
+        id="consClosePreviewBtn"
+        class="text-white hover:text-gray-200 text-2xl"
+      >
+        &times;
       </button>
     </div>
 
-    <div id="consPreviewContent" class="p-6">
-      <!-- Preview content will be inserted here -->
+    <div
+      class="overflow-hidden"
+      style="height: calc(90vh - 120px); min-height: 0; background: #d1d5db"
+    >
+      <iframe
+        id="consPreviewIframe"
+        title="Consolidated Payslip Preview"
+        style="
+          width: 100%;
+          height: 100%;
+          border: none;
+          background: #d1d5db;
+          display: block;
+        "
+      >
+      </iframe>
     </div>
 
-    <div class="sticky bottom-0 bg-gray-50 p-4 flex justify-end space-x-2 border-t">
-      <button id="consCancelPreviewBtn"
-        class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500">
+    <div
+      class="sticky bottom-0 bg-gray-50 border-t px-6 py-2 flex justify-end space-x-2"
+    >
+      <button
+        id="consCancelPreviewBtn"
+        class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500"
+      >
         Cancel
       </button>
-      <button id="consDownloadPreviewBtn"
-        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-        Download All
+      <button
+        id="consDownloadPreviewBtn"
+        class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+      >
+        Download PDF
       </button>
     </div>
   </div>
 </div>
 
 <script>
-(function() {
-  const API_BASE_URL = '/consolidated';
-  const token = localStorage.getItem('token');
-
-  // DOM Elements
-  const form = document.getElementById('consolidatedPayslipForm');
-  const generateBtn = document.getElementById('consGenerateBtn');
-  const clearBtn = document.getElementById('consClearBtn');
-  const peopleRadios = document.querySelectorAll('input[name="people"]');
-  const startNoInput = document.getElementById('consStartNo');
-  const endNoInput = document.getElementById('consEndNo');
-  const payrollClassSelect = document.getElementById('consPayrollClass');
-  const yearInput = document.getElementById('consYear');
-  const monthSelect = document.getElementById('consMonth');
-  const formatRadios = document.querySelectorAll('input[name="consFormat"]');
-
-  // Modals
-  const loadingIndicator = document.getElementById('consLoadingIndicator');
-  const confirmModal = document.getElementById('consConfirmModal');
-  const continueBtn = document.getElementById('consContinueBtn');
-  const cancelBtn = document.getElementById('consCancelBtn');
-  const successModal = document.getElementById('consSuccessModal');
-  const successMessage = document.getElementById('consSuccessMessage');
-  const successOkBtn = document.getElementById('consSuccessOkBtn');
-  const errorModal = document.getElementById('consErrorModal');
-  const errorMessage = document.getElementById('consErrorMessage');
-  const errorOkBtn = document.getElementById('consErrorOkBtn');
-  const previewModal = document.getElementById('consPreviewModal');
-  const previewContent = document.getElementById('consPreviewContent');
-  const closePreviewBtn = document.getElementById('consClosePreviewBtn');
-  const cancelPreviewBtn = document.getElementById('consCancelPreviewBtn');
-  const downloadPreviewBtn = document.getElementById('consDownloadPreviewBtn');
-
-  let currentPayslipData = null;
-
-  // Set current year
-  yearInput.value = new Date().getFullYear();
-
-  // Toggle inputs based on selection
-  function toggleInputs() {
-    const selectedPeople = document.querySelector('input[name="people"]:checked').value;
-
-    if (selectedPeople === 'all') {
-      startNoInput.disabled = true;
-      endNoInput.disabled = true;
-      startNoInput.value = '';
-      endNoInput.value = '';
-    } else if (selectedPeople === 'specific') {
-      startNoInput.disabled = false;
-      endNoInput.disabled = false;
-    } else if (selectedPeople === 'individual') {
-      startNoInput.disabled = false;
-      endNoInput.disabled = true;
-      endNoInput.value = '';
-    }
-  }
-
-  peopleRadios.forEach(radio => {
-    radio.addEventListener('change', toggleInputs);
-  });
-
-  // Load payroll classes
-  async function loadPayrollClasses() {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`/payslips/filter-options`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        if (result.success && result.data.locations) {
-          payrollClassSelect.innerHTML = '<option value="">All Locations</option>';
-          result.data.locations.forEach(cls => {
-            const option = document.createElement('option');
-            option.value = cls.classcode;
-            option.textContent = cls.classname || cls.classcode;
-            payrollClassSelect.appendChild(option);
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Error loading locations:', error);
-    }
-  }
-
-  async function fetchDatabaseName() {
-    try {
+  const auth = window.authService;
+  (function () {
+    const API_BASE_URL = "/consolidated";
     const token = localStorage.getItem("token");
 
-    const res = await fetch("/payslips/database",{
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}` 
-      }                 
+    const generateBtn = document.getElementById("consGenerateBtn");
+    const clearBtn = document.getElementById("consClearBtn");
+    const peopleRadios = document.querySelectorAll('input[name="people"]');
+    const startNoInput = document.getElementById("consStartNo");
+    const endNoInput = document.getElementById("consEndNo");
+    const payrollClassSelect = document.getElementById("consPayrollClass");
+    const yearInput = document.getElementById("consYear");
+    const monthSelect = document.getElementById("consMonth");
+
+    const loadingIndicator = document.getElementById("consLoadingIndicator");
+    const confirmModal = document.getElementById("consConfirmModal");
+    const continueBtn = document.getElementById("consContinueBtn");
+    const cancelBtn = document.getElementById("consCancelBtn");
+    const successModal = document.getElementById("consSuccessModal");
+    const successMessage = document.getElementById("consSuccessMessage");
+    const successOkBtn = document.getElementById("consSuccessOkBtn");
+    const errorModal = document.getElementById("consErrorModal");
+    const errorMessage = document.getElementById("consErrorMessage");
+    const errorOkBtn = document.getElementById("consErrorOkBtn");
+
+    yearInput.value = new Date().getFullYear();
+
+    // ── Toggle inputs ──────────────────────────────────────────────
+    function toggleInputs() {
+      const sel = document.querySelector('input[name="people"]:checked').value;
+      if (sel === "all") {
+        startNoInput.disabled = true;
+        endNoInput.disabled = true;
+        startNoInput.value = "";
+        endNoInput.value = "";
+      } else if (sel === "specific") {
+        startNoInput.disabled = false;
+        endNoInput.disabled = false;
+      } else {
+        startNoInput.disabled = false;
+        endNoInput.disabled = true;
+        endNoInput.value = "";
+      }
+    }
+    peopleRadios.forEach((r) => r.addEventListener("change", toggleInputs));
+
+    // ── Load payroll classes ───────────────────────────────────────
+    async function loadPayrollClasses() {
+      try {
+        const res = await auth.fetchWithAuth("/payslips/filter-options", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const result = await res.json();
+          if (result.success && result.data.locations) {
+            payrollClassSelect.innerHTML =
+              '<option value="">All Locations</option>';
+            result.data.locations.forEach((cls) => {
+              const o = document.createElement("option");
+              o.value = cls.classcode;
+              o.textContent = cls.classname || cls.classcode;
+              payrollClassSelect.appendChild(o);
+            });
+          }
+        }
+      } catch (e) {
+        console.error("Error loading locations:", e);
+      }
+    }
+
+    async function fetchDatabaseName() {
+      try {
+        const res = await auth.fetchWithAuth("/payslips/database", {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const data = await res.json();
+        payrollClassSelect.innerHTML = "";
+        const o = document.createElement("option");
+        o.value = data.database;
+        o.textContent = data.class_name;
+        o.selected = true;
+        payrollClassSelect.appendChild(o);
+      } catch (e) {
+        console.error("Failed to load payroll class:", e);
+      }
+    }
+
+    // ── Validate ───────────────────────────────────────────────────
+    function validateForm() {
+      const sel = document.querySelector('input[name="people"]:checked').value;
+      if (!yearInput.value) {
+        errorMessage.textContent = "Please enter a year.";
+        errorModal.classList.remove("hidden");
+        return false;
+      }
+      if (!monthSelect.value) {
+        errorMessage.textContent = "Please select a month.";
+        errorModal.classList.remove("hidden");
+        return false;
+      }
+      if (!payrollClassSelect.value) {
+        errorMessage.textContent = "Please select a payroll class.";
+        errorModal.classList.remove("hidden");
+        return false;
+      }
+      if (sel === "specific" && (!startNoInput.value || !endNoInput.value)) {
+        errorMessage.textContent =
+          "Please fill in Start and End Service Numbers.";
+        errorModal.classList.remove("hidden");
+        return false;
+      }
+      if (sel === "individual" && !startNoInput.value) {
+        errorMessage.textContent = "Please fill in Service Number.";
+        errorModal.classList.remove("hidden");
+        return false;
+      }
+      return true;
+    }
+
+    generateBtn.addEventListener("click", () => {
+      if (validateForm()) confirmModal.classList.remove("hidden");
+    });
+    cancelBtn.addEventListener("click", () =>
+      confirmModal.classList.add("hidden"),
+    );
+
+    continueBtn.addEventListener("click", async () => {
+      confirmModal.classList.add("hidden");
+      loadingIndicator.classList.remove("hidden");
+
+      try {
+        const sel = document.querySelector(
+          'input[name="people"]:checked',
+        ).value;
+        const fmt = document.querySelector(
+          'input[name="consFormat"]:checked',
+        ).value;
+        const period = yearInput.value + monthSelect.value;
+
+        const body = {
+          period,
+          payrollClass: payrollClassSelect.value,
+          printRange: sel !== "all",
+        };
+        if (sel === "specific") {
+          body.employeeFrom = startNoInput.value;
+          body.employeeTo = endNoInput.value;
+        } else if (sel === "individual") {
+          body.employeeFrom = startNoInput.value;
+          body.employeeTo = startNoInput.value;
+        }
+
+        const response = await auth.fetchWithAuth(`${API_BASE_URL}/generate`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        });
+
+        const result = await response.json();
+        loadingIndicator.classList.add("hidden");
+
+        if (!result.success) {
+          errorMessage.textContent =
+            result.error || "Failed to generate payslips";
+          errorModal.classList.remove("hidden");
+          return;
+        }
+
+        // Always preview — all modes
+        showPreviewModal(result.data, fmt);
+      } catch (e) {
+        console.error("Error:", e);
+        loadingIndicator.classList.add("hidden");
+        errorMessage.textContent =
+          "An error occurred while generating payslips.";
+        errorModal.classList.remove("hidden");
+      }
     });
 
-    const data = await res.json();
+    successOkBtn.addEventListener("click", () =>
+      successModal.classList.add("hidden"),
+    );
+    errorOkBtn.addEventListener("click", () =>
+      errorModal.classList.add("hidden"),
+    );
+    clearBtn.addEventListener("click", () => {
+      document.querySelector('input[name="people"][value="all"]').checked =
+        true;
+      toggleInputs();
+    });
 
+    // ══════════════════════════════════════════════════════════════
+    // PREVIEW — iframe with exact A5 template (doc 7)
+    // ══════════════════════════════════════════════════════════════
 
-    payrollClassSelect.innerHTML = ""; // clear old options
+    function showPreviewModal(dataArray, format) {
+      const arr = Array.isArray(dataArray) ? dataArray : [dataArray];
+      window.consCurrentData = arr;
+      window.consCurrentFormat = format;
 
-    const option = document.createElement("option");
-    option.value = data.database;
-    option.textContent = data.class_name;
-    option.selected = true;
+      const dlBtn = document.getElementById("consDownloadPreviewBtn");
+      dlBtn.textContent =
+        arr.length > 1
+          ? `Download ${arr.length} Payslips (${format.toUpperCase()})`
+          : "Download PDF";
 
-    payrollClassSelect.appendChild(option);
-    } catch (err) {
-    console.error("Failed to load payroll class:", err);
-    }
-  }
-
-  // Validate form
-  function validateForm() {
-    const selectedPeople = document.querySelector('input[name="people"]:checked').value;
-    const year = yearInput.value;
-    const month = monthSelect.value;
-    const payrollClass = payrollClassSelect.value;
-
-    if (!year) {
-      errorMessage.textContent = 'Please enter a year.';
-      errorModal.classList.remove('hidden');
-      return false;
-    }
-
-    if (!month) {
-      errorMessage.textContent = 'Please select a month.';
-      errorModal.classList.remove('hidden');
-      return false;
-    }
-
-    if (!payrollClass) {
-      errorMessage.textContent = 'Please select a payroll class.';
-      errorModal.classList.remove('hidden');
-      return false;
-    }
-
-    if (selectedPeople === 'specific' && (!startNoInput.value || !endNoInput.value)) {
-      errorMessage.textContent = 'Please fill in Start and End Service Numbers.';
-      errorModal.classList.remove('hidden');
-      return false;
-    }
-
-    if (selectedPeople === 'individual' && !startNoInput.value) {
-      errorMessage.textContent = 'Please fill in Service Number.';
-      errorModal.classList.remove('hidden');
-      return false;
+      fetch("photos/logo.png")
+        .then((r) => r.blob())
+        .then(
+          (blob) =>
+            new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(blob);
+            }),
+        )
+        .catch(() => "")
+        .then((logoDataUrl) => {
+          const html = buildConsolidatedHTML(arr, logoDataUrl);
+          const iframe = document.getElementById("consPreviewIframe");
+          // The iframe fills the preview body and scrolls its own content,
+          // so there is only one scrollbar.
+          iframe.srcdoc = html;
+          document
+            .getElementById("consPreviewModal")
+            .classList.remove("hidden");
+        });
     }
 
-    return true;
-  }
-
-  // Generate payslips
-  generateBtn.addEventListener('click', () => {
-    if (validateForm()) {
-      confirmModal.classList.remove('hidden');
+    // ── Helpers ────────────────────────────────────────────────────
+    function esc(s) {
+      if (s == null) return "";
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-  });
+    function fmt(n) {
+      return (parseFloat(n) || 0).toLocaleString("en-NG", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+    function fmtDate(d) {
+      if (!d) return "";
+      const dt = new Date(d);
+      return isNaN(dt)
+        ? d
+        : dt.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          });
+    }
 
-  cancelBtn.addEventListener('click', () => {
-    confirmModal.classList.add('hidden');
-  });
+    // ── Render one payment table (taxable / nontaxable) ────────────
+    function renderPayTable(items) {
+      if (!items || !items.length) return "";
+      return items
+        .map(
+          (item) =>
+            `<tr><td>${esc(item.description)}</td><td class="amount">&#x20A6;${fmt(item.amount)}</td></tr>`,
+        )
+        .join("");
+    }
 
-  continueBtn.addEventListener('click', async () => {
-    confirmModal.classList.add('hidden');
-    loadingIndicator.classList.remove('hidden');
+    // ── Render deductions — left 70% table + right 30% L.Bal/Os.Mths zone ──
+    function renderDedSection(items) {
+      if (!items || !items.length) return "";
+      const leftRows = items
+        .map(
+          (item) =>
+            `<tr><td class="ded-desc">${esc(item.description)}</td><td class="ded-amt">&#x20A6;${fmt(item.amount)}</td></tr>`,
+        )
+        .join("");
+      const rightRows = items
+        .map((item) => {
+          const lbal = item.loan_balance ? fmt(item.loan_balance) : "";
+          const osmth =
+            item.outstanding_months &&
+            item.outstanding_months !== "-" &&
+            item.outstanding_months !== 0
+              ? esc(String(item.outstanding_months))
+              : "";
+          const hasData = !!(lbal || osmth);
+          return `<div class="rz-row ${hasData ? "rz-has-data" : "rz-empty"}">
+          <span class="rz-lbal">${lbal}</span>
+          <span class="rz-osmths">${osmth}</span>
+        </div>`;
+        })
+        .join("");
+      return `<div class="full-row">
+        <div class="left-zone">
+          <table class="ded-table">
+            <colgroup><col class="col-desc"><col class="col-amt"></colgroup>
+            <tbody>${leftRows}</tbody>
+          </table>
+        </div>
+        <div class="right-zone"><div class="rz-rows">${rightRows}</div></div>
+      </div>`;
+    }
 
-    try {
-      const selectedPeople = document.querySelector('input[name="people"]:checked').value;
-      const selectedFormat = document.querySelector('input[name="consFormat"]:checked').value;
+    // ── Build one employee page ────────────────────────────────────
+    function renderEmployee(emp, globals) {
+      const nsitfRow = emp.nsitfcode
+        ? `<div class="info-row"><span class="info-label">RSA (Pension):</span><span class="info-value">${esc(emp.nsitfcode)}</span></div>`
+        : "";
 
-      const period = yearInput.value + monthSelect.value;
-
-      const requestBody = {
-        period: period,  // Changed from separate year/month to combined period
-        payrollClass: payrollClassSelect.value,
-        printRange: selectedPeople !== 'all'
-      };
-
-      if (selectedPeople === 'specific') {
-        requestBody.employeeFrom = startNoInput.value;
-        requestBody.employeeTo = endNoInput.value;
-      } else if (selectedPeople === 'individual') {
-        requestBody.employeeFrom = startNoInput.value;
-        requestBody.employeeTo = startNoInput.value;
+      // One block per pay source, in the same layout as the payslip:
+      // taxable + total, non-taxable + total, total emolument,
+      // deductions (L.Bal / Os.Mths) + total, then the source net.
+      function renderSource(src, label) {
+        if (!src) return "";
+        const taxableTotal = parseFloat(src.taxable_total) || 0;
+        const nonTaxableTotal = parseFloat(src.nontaxable_total) || 0;
+        return `<div class="source-header">${label}</div>
+          <div class="ded-header-row"><div class="dh-label">Taxable Payment</div></div>
+          <table class="items-table"><tbody>${renderPayTable(src.taxable)}</tbody></table>
+          <div class="total-row"><span class="label">Total Taxable Payment</span><span class="amount">&#x20A6;${fmt(taxableTotal)}</span></div>
+          <div class="section-header">Non-Taxable Payment</div>
+          <table class="items-table"><tbody>${renderPayTable(src.nontaxable)}</tbody></table>
+          <div class="total-row"><span class="label">Total Non-Taxable Payment</span><span class="amount">&#x20A6;${fmt(nonTaxableTotal)}</span></div>
+          <div class="emolument-row"><span class="label">Total Emolument</span><span class="amount">&#x20A6;${fmt(taxableTotal + nonTaxableTotal)}</span></div>
+          <div class="ded-header-row">
+            <div class="dh-label">Deductions</div>
+            <div class="dh-cols"><span class="dh-col">&#x20A6;L.Bal</span><span class="dh-col">Os.Mths</span></div>
+          </div>
+          ${renderDedSection(src.deductions)}
+          <div class="total-row"><span class="label">Total Deduction</span><span class="amount">&#x20A6;${fmt(src.deductions_total)}</span></div>
+          <div class="total-row source-net"><span class="label">${label} Net</span><span class="amount">&#x20A6;${fmt(src.net)}</span></div>`;
       }
 
-      // Generate payslips
-      const response = await fetch(`${API_BASE_URL}/generate`, {
-        method: 'POST',
+      const ippisHtml = renderSource(emp.ippis, "IPPIS");
+      const navyHtml = renderSource(emp.navy, "DIA");
+
+      return `<div class="container">
+        <div class="header-wrapper">
+          <div class="className">${esc(globals.className)}</div>
+          <div class="header">
+            <h1>DEFENCE INTELLIGENCE AGENCY</h1>
+            <h2>ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY</h2>
+          </div>
+        </div>
+
+        <div class="pay-period">
+          <span class="pp-left"><strong>Pay Period:</strong> ${esc(emp.payroll_month)} ${esc(String(emp.payroll_year))}</span>
+          <span class="pp-center">${esc(globals.className)} CONSOLIDATED PAYSLIP</span>
+          <span class="pp-right"><strong>Produced On:</strong> ${globals.payDate}</span>
+        </div>
+
+        <div class="section-header">Personnel Information</div>
+        <div class="employee-info">
+          <div class="info-row"><span class="info-label">Name:</span><span class="info-value">${emp.title ? esc(emp.title) + ". " : ""}${esc(emp.surname)} ${esc(emp.othername)}</span></div>
+          <div class="info-row"><span class="info-label">Service No:</span><span class="info-value">${esc(emp.employee_id)}</span></div>
+          <div class="info-row"><span class="info-label">Grade:</span><span class="info-value">${esc(emp.gradelevel)}</span></div>
+          <div class="info-row"><span class="info-label">Department:</span><span class="info-value">${esc(emp.department)}</span></div>
+          <div class="info-row"><span class="info-label">Branch:</span><span class="info-value">${esc(emp.factory)}</span></div>
+          <div class="info-row"><span class="info-label">Bank Account:</span><span class="info-value">${esc(emp.bank_account_number)}${emp.bank_name ? " (" + esc(emp.bank_name) + ")" : ""}</span></div>
+          ${nsitfRow}
+        </div>
+
+        ${ippisHtml}
+        ${navyHtml}
+
+        <div class="net-pay">
+          <span class="label">Net Payment This Month</span>
+          <span class="amount">&#x20A6;${fmt(emp.net_pay)}</span>
+        </div>
+
+        <div class="footer"><p>All rights reserved &#xA9; Hicad Systems Limited.</p></div>
+      </div>`;
+    }
+
+    // ── Build full HTML document ───────────────────────────────────
+    function buildConsolidatedHTML(employees, logoDataUrl) {
+      const logoUrl = logoDataUrl || "photos/logo.png";
+      const payDate = fmtDate(new Date().toISOString());
+      const selectedOption =
+        payrollClassSelect.options[payrollClassSelect.selectedIndex];
+      const className =
+        selectedOption && selectedOption.text ? selectedOption.text : "";
+      const globals = { className, payDate };
+
+      const css = `
+        @page { size: A5; margin: 10mm; margin-top: 0.2mm; margin-bottom: 0.2mm; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-family: 'Helvetica','Arial',sans-serif; font-size: 7pt; color: #1a1a1a; line-height: 1.2; background-color: #d1d5db; }
+        body { background-color: transparent; margin: 0; padding: 16px 0; }
+
+        .container {
+          position: relative; width: 559px; min-height: 794px;
+          margin: 0 auto 24px auto; padding: 28px 28px 20px 28px;
+          background-color: #f8fbff; box-shadow: 0 4px 24px rgba(0,0,0,0.28); overflow: hidden; z-index: 1;
+        }
+        .container:last-child { margin-bottom: 0; }
+        .container::before {
+          content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+          background-image: url('${logoUrl}'); background-size: auto 100%;
+          background-repeat: no-repeat; background-position: center center;
+          opacity: 0.02; z-index: 0; pointer-events: none;
+        }
+        .container > * { position: relative; z-index: 1; }
+
+        @media print {
+          html { background: none; } body { padding: 0; }
+          .container { width:100%; min-height:0; margin:0; padding:10px; box-shadow:none; page-break-after:always; background-color:#f8fbff; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+          .container:last-child { page-break-after:auto; }
+          .container::before { position: fixed; }
+        }
+
+        .header-wrapper { display:flex; align-items:flex-start; margin-bottom:8px; border-bottom:2px solid #1a1a1a; padding-bottom:5px; }
+        .className { flex-shrink:0; margin-right:20px; align-self:center; font-size:7pt; }
+        .header { flex-grow:1; text-align:center; }
+        .header h1 { font-size:13pt; font-weight:bold; margin-bottom:2px; letter-spacing:1.5px; color:#15803d; font-family:'Libre Baskerville',Georgia,serif; }
+        .header h2 { font-size:10pt; font-weight:normal; margin-top:2px; color:#4a4a4a; font-family:'Libre Baskerville',Georgia,serif; }
+
+        .pay-period { width:100%; margin:3px 0; font-size:7pt; display:flex; justify-content:space-between; align-items:center; background-color:#fafafa; }
+        .pp-left,.pp-right { color:#4a4a4a; white-space:nowrap; }
+        .pp-left strong,.pp-right strong { color:#1a1a1a; }
+        .pp-center { flex-grow:1; text-align:center; font-size:7pt; font-weight:bold; color:#1a1a1a; letter-spacing:0.5px; text-transform:uppercase; padding:0 5px; white-space:nowrap; font-family:"Times New Roman",Times,serif; font-style:italic; }
+
+        .section-header { font-size:8pt; font-weight:bold; margin-top:3px; margin-bottom:4px; padding:2px 5px; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; width:70%; }
+        .source-header { font-size:8.5pt; font-weight:bold; margin-top:6px; margin-bottom:2px; padding:3px 6px; color:#15803d; text-transform:uppercase; letter-spacing:0.8px; width:70%; text-align:center; border-bottom:1.5px solid #15803d; }
+
+        .ded-header-row { width:100%; display:flex; align-items:flex-end; }
+        .ded-header-row .dh-label { width:70%; flex-shrink:0; font-size:8pt; font-weight:bold; margin-top:3px; margin-bottom:4px; padding:2px 5px; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; }
+        .ded-header-row .dh-cols { width:30%; flex-shrink:0; display:flex; justify-content:space-between; padding:0 4px 4px 12px; }
+        .dh-col { font-size:7pt; font-weight:600; color:#4a4a4a; }
+        .emolument-row { background-color:#f5f5f5; border:1px solid #1a1a1a; padding:3px 6px; margin:2px 0; display:flex; justify-content:space-between; font-size:8.5pt; font-weight:bold; width:70%; }
+        .emolument-row .label { text-transform:uppercase; color:#1a1a1a; }
+        .emolument-row .amount { text-align:right; min-width:90px; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; }
+        .source-net { background-color:transparent; border-top:1px dashed #4a4a4a; margin-bottom:4px; }
+        .source-row { width:100%; display:flex; align-items:flex-end; margin-top:6px; }
+        .source-row .sr-header { width:70%; flex-shrink:0; font-size:8.5pt; font-weight:bold; padding:3px 6px; color:#15803d; text-transform:uppercase; letter-spacing:0.8px; text-align:center; border-bottom:1.5px solid #15803d; }
+        .source-row .sr-labels { width:30%; flex-shrink:0; display:flex; justify-content:space-between; padding:0 4px 3px 12px; }
+        .sr-lbl { font-size:7pt; font-weight:600; color:#4a4a4a; }
+
+        .employee-info { margin-bottom:6px; padding:2px 6px; background-color:#fafafa; border:1px solid #d0d0d0; width:70%; }
+        .info-row { display:flex; padding:2px 0; font-size:7pt; border-bottom:1px solid #f0f0f0; }
+        .info-row:last-child { border-bottom:none; }
+        .info-label { font-weight:600; min-width:85px; flex-shrink:0; color:#1a1a1a; }
+        .info-value { flex-grow:1; color:#4a4a4a; }
+
+        .items-table { width:70%; border-collapse:collapse; margin-bottom:0; }
+        .items-table tbody tr { border-bottom:1px solid #f0f0f0; }
+        .items-table tbody td { padding:1px 4px; font-size:7pt; vertical-align:middle; color:#4a4a4a; }
+        .items-table tbody td.amount { text-align:right; white-space:nowrap; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; font-size:7.5pt; padding-right:8px; width:90px; }
+
+        .full-row { width:100%; display:flex; align-items:flex-start; }
+        .full-row .left-zone { width:70%; flex-shrink:0; }
+        .full-row .right-zone { width:30%; flex-shrink:0; }
+        .ded-table { width:100%; border-collapse:collapse; margin-bottom:0; }
+        .ded-table tbody tr { border-bottom:1px solid #f0f0f0; }
+        .ded-table col.col-desc { width:auto; }
+        .ded-table col.col-amt { width:90px; }
+        .ded-table td { padding:1px 4px; font-size:7pt; vertical-align:middle; }
+        .ded-table td.ded-desc { color:#4a4a4a; }
+        .ded-table td.ded-amt { text-align:right; white-space:nowrap; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; font-size:7.5pt; padding-right:8px; }
+        .rz-rows { width:100%; }
+        .rz-row { display:flex; justify-content:space-between; align-items:center; min-height:13px; padding:1px 4px 1px 12px; box-sizing:border-box; }
+        .rz-row.rz-has-data { border-bottom:1px solid #f0f0f0; }
+        .rz-row.rz-empty { border-bottom:none; }
+        .rz-lbal { text-align:left; font-family:'Courier New',monospace; font-size:7pt; font-weight:600; color:#1a1a1a; }
+        .rz-osmths { text-align:right; font-family:'Courier New',monospace; font-size:7pt; font-weight:600; color:#7c3aed; }
+
+        .total-row { background-color:#f5f5f5; border-top:1px solid #d0d0d0; border-bottom:1px solid #d0d0d0; padding:2px 6px; display:flex; justify-content:space-between; font-size:8pt; font-weight:600; width:70%; }
+        .total-row .label { text-transform:uppercase; color:#1a1a1a; }
+        .total-row .amount { text-align:right; min-width:90px; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; }
+        .net-pay { background-color:#f0f0f0; border:2px solid #1a1a1a; padding:5px 6px; margin:4px 0; display:flex; justify-content:space-between; font-size:9pt; font-weight:bold; width:70%; }
+        .net-pay .label { text-transform:uppercase; letter-spacing:1px; }
+        .net-pay .amount { text-align:right; min-width:80px; font-family:'Courier New',monospace; font-weight:800; }
+
+        .footer { margin-top:3px; padding-top:1px; border-top:2px solid #d0d0d0; text-align:center; font-size:6pt; color:#6a6a6a; }
+        .footer p { margin:1px 0; }
+        .footer p:first-child { font-weight:600; color:#4a4a4a; }
+      `;
+
+      const body = employees
+        .map((emp) => renderEmployee(emp, globals))
+        .join("");
+
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>${body}</body></html>`;
+    }
+
+    // ── Download ───────────────────────────────────────────────────
+    async function downloadPayslips(data, format) {
+      const endpoint =
+        format === "pdf"
+          ? `${API_BASE_URL}/export/pdf`
+          : `${API_BASE_URL}/export/excel`;
+      const res = await auth.fetchWithAuth(endpoint, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify({ data }),
+      });
+      if (!res.ok) throw new Error("Failed to generate file");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      if (format === "pdf") window.open(url, "_blank");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `consolidated_payslips_${Date.now()}.${format === "pdf" ? "pdf" : "xlsx"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => window.URL.revokeObjectURL(url), 100);
+    }
+
+    // ── Preview modal controls ─────────────────────────────────────
+    document
+      .getElementById("consClosePreviewBtn")
+      .addEventListener("click", () => {
+        document.getElementById("consPreviewModal").classList.add("hidden");
+        document.getElementById("consPreviewIframe").removeAttribute("srcdoc");
+      });
+    document
+      .getElementById("consCancelPreviewBtn")
+      .addEventListener("click", () => {
+        document.getElementById("consPreviewModal").classList.add("hidden");
+        document.getElementById("consPreviewIframe").removeAttribute("srcdoc");
       });
 
-      const result = await response.json();
-      loadingIndicator.classList.add('hidden');
+    document
+      .getElementById("consDownloadPreviewBtn")
+      .addEventListener("click", async () => {
+        const dlBtn = document.getElementById("consDownloadPreviewBtn");
+        dlBtn.disabled = true;
+        dlBtn.textContent = "Preparing…";
+        try {
+          await downloadPayslips(
+            window.consCurrentData,
+            window.consCurrentFormat || "pdf",
+          );
+          document.getElementById("consPreviewModal").classList.add("hidden");
+          document
+            .getElementById("consPreviewIframe")
+            .removeAttribute("srcdoc");
+          const count = window.consCurrentData.length;
+          successMessage.textContent =
+            count > 1
+              ? `${count} payslips downloaded successfully!`
+              : "Payslip downloaded successfully!";
+          successModal.classList.remove("hidden");
+        } catch (e) {
+          errorMessage.textContent =
+            "Failed to download payslip. Please try again.";
+          errorModal.classList.remove("hidden");
+        } finally {
+          dlBtn.disabled = false;
+          const f = window.consCurrentFormat || "pdf";
+          const c = (window.consCurrentData || []).length;
+          dlBtn.textContent =
+            c > 1
+              ? `Download ${c} Payslips (${f.toUpperCase()})`
+              : "Download PDF";
+        }
+      });
 
-      if (!result.success) {
-        errorMessage.textContent = result.error || 'Failed to generate payslips';
-        errorModal.classList.remove('hidden');
-        return;
-      }
-
-      currentPayslipData = result.data;
-
-      // Show preview for individual, otherwise download directly
-      if (selectedPeople === 'individual') {
-        showPreview(result.data[0]);
-      } else {
-        await downloadPayslips(result.data, selectedFormat);
-        successMessage.textContent = `${result.summary.totalEmployees} consolidated payslips generated successfully!`;
-        successModal.classList.remove('hidden');
-      }
-
-    } catch (error) {
-      console.error('Error:', error);
-      loadingIndicator.classList.add('hidden');
-      errorMessage.textContent = 'An error occurred while generating payslips.';
-      errorModal.classList.remove('hidden');
-    }
-  });
-
-  // Show preview
-  function showPreview(data) {
-    if (!data) return;
-
-    previewContent.innerHTML = generatePreviewHTML(data);
-    previewModal.classList.remove('hidden');
-  }
-
-  function generatePreviewHTML(data) {
-    return `
-      <div style="max-width: 800px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 10pt; padding: 15px; background: white;">
-        <!-- Header -->
-        <div style="text-align: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 10px; margin-bottom: 15px;">
-          <h1 style="font-size: 14pt; font-weight: bold; color: #1e40af; margin: 0;">Nigerian Navy (Naval Headquarters)</h1>
-          <h2 style="font-size: 11pt; color: #4a4a4a; margin: 5px 0 0 0;">CENTRAL PAY OFFICE, 23 POINT ROAD APAPA</h2>
-        </div>
-
-        <!-- Pay Period -->
-        <div style="background: #fafafa; padding: 8px; margin-bottom: 15px; display: flex; justify-content: space-between; font-size: 9pt;">
-          <span><strong>Pay Period:</strong> ${data.payroll_month} ${data.payroll_year}</span>
-          <span><strong>Produced On:</strong> ${new Date().toLocaleDateString()}</span>
-        </div>
-
-        <!-- Personnel Info -->
-        <div style="background: #fafafa; border: 1px solid #d0d0d0; padding: 10px; margin-bottom: 15px; font-size: 9pt;">
-          <div style="font-weight: bold; color: #1e40af; margin-bottom: 8px;">PERSONNEL INFORMATION</div>
-          <div style="display: flex; margin-bottom: 5px; border-bottom: 1px solid #f0f0f0; padding: 3px 0;">
-            <span style="font-weight: 600; min-width: 120px;">Name:</span>
-            <span>${data.title}. ${data.surname} ${data.othername}</span>
-          </div>
-          <div style="display: flex; margin-bottom: 5px; border-bottom: 1px solid #f0f0f0; padding: 3px 0;">
-            <span style="font-weight: 600; min-width: 120px;">Service No.:</span>
-            <span>${data.employee_id}</span>
-          </div>
-          <div style="display: flex; margin-bottom: 5px; border-bottom: 1px solid #f0f0f0; padding: 3px 0;">
-            <span style="font-weight: 600; min-width: 120px;">Grade:</span>
-            <span>${data.gradelevel}${data.gradetype ? ' - ' + data.gradetype : ''}</span>
-          </div>
-          <div style="display: flex; margin-bottom: 5px; border-bottom: 1px solid #f0f0f0; padding: 3px 0;">
-            <span style="font-weight: 600; min-width: 120px;">Department:</span>
-            <span>${data.department}</span>
-          </div>
-          <div style="display: flex; padding: 3px 0;">
-            <span style="font-weight: 600; min-width: 120px;">Bank Account:</span>
-            <span>${data.bank_account_number}${data.bank_name ? ' (' + data.bank_name + ')' : ''}</span>
-          </div>
-        </div>
-
-        ${data.ippis ? `
-        <!-- IPPIS SECTION -->
-        <div style="background: #1a1a1a; color: white; padding: 8px; font-size: 10pt; font-weight: bold; margin-bottom: 10px; text-align: center;">IPPIS</div>
-
-        ${data.ippis.taxable && data.ippis.taxable.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">TAXABLE PAYMENT</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.ippis.taxable.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">${item.description}</td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        ${data.ippis.nontaxable && data.ippis.nontaxable.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">NON-TAXABLE PAYMENT</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.ippis.nontaxable.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">${item.description}</td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        ${data.ippis.deductions && data.ippis.deductions.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">DEDUCTIONS</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.ippis.deductions.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">
-                ${item.description}
-                ${item.loan_balance ? `<span style="color: #d32f2f; font-size: 7pt; font-weight: 600;"> (Bal: ₦${parseFloat(item.loan_balance).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})})</span>` : ''}
-              </td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">(₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})})</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        <div style="background: #1a1a1a; color: white; border: 2px solid #1a1a1a; padding: 8px; margin: 12px 0; display: flex; justify-content: space-between; font-size: 10pt; font-weight: bold;">
-          <span>IPPIS TOTAL</span>
-          <span style="font-family: 'Courier New', monospace;">₦${data.ippis.net.toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-        </div>
-        ` : ''}
-
-        ${data.navy ? `
-        <!-- NAVY SECTION -->
-        <div style="background: #1a1a1a; color: white; padding: 8px; font-size: 10pt; font-weight: bold; margin-bottom: 10px; text-align: center;">NAVY</div>
-
-        ${data.navy.taxable && data.navy.taxable.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">TAXABLE PAYMENT</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.navy.taxable.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">${item.description}</td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        ${data.navy.nontaxable && data.navy.nontaxable.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">NON-TAXABLE PAYMENT</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.navy.nontaxable.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">${item.description}</td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        ${data.navy.deductions && data.navy.deductions.length > 0 ? `
-        <div style="background: #2c5aa0; color: white; padding: 5px 8px; font-size: 9pt; font-weight: bold; margin-bottom: 5px;">DEDUCTIONS</div>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 5px; font-size: 8pt;">
-          ${data.navy.deductions.map(item => `
-            <tr style="border-bottom: 1px solid #f0f0f0;">
-              <td style="padding: 5px;">
-                ${item.description}
-                ${item.loan_balance ? `<span style="color: #d32f2f; font-size: 7pt; font-weight: 600;"> (Bal: ₦${parseFloat(item.loan_balance).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})})</span>` : ''}
-              </td>
-              <td style="padding: 5px; text-align: right; font-family: 'Courier New', monospace; font-weight: 700;">(₦${parseFloat(item.amount).toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})})</td>
-            </tr>
-          `).join('')}
-        </table>
-        ` : ''}
-
-        <div style="background: #1a1a1a; color: white; border: 2px solid #1a1a1a; padding: 8px; margin: 12px 0; display: flex; justify-content: space-between; font-size: 10pt; font-weight: bold;">
-          <span>NAVY TOTAL</span>
-          <span style="font-family: 'Courier New', monospace;">₦${data.navy.net.toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-        </div>
-        ` : ''}
-
-        <!-- NET PAYMENT THIS MONTH -->
-        <div style="background: #f0f0f0; border: 2px solid #1a1a1a; padding: 10px; margin: 15px 0; display: flex; justify-content: space-between; font-size: 11pt; font-weight: bold;">
-          <span>NET PAYMENT THIS MONTH</span>
-          <span style="font-family: 'Courier New', monospace;">₦${data.net_pay.toLocaleString('en-NG', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-        </div>
-
-        <!-- Footer -->
-        <div style="margin-top: 20px; padding-top: 10px; border-top: 2px solid #d0d0d0; text-align: center; font-size: 7pt; color: #666;">
-          <p style="margin: 4px 0;">All rights reserved © Hicad Systems Limited.</p>
-        </div>
-      </div>
-    `;
-  }
-
-  async function downloadPayslips(data, format) {
-    const exportEndpoint = format === 'pdf' ? `${API_BASE_URL}/export/pdf` : `${API_BASE_URL}/export/excel`;
-    
-    const exportResponse = await fetch(exportEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ data: data })
-    });
-
-    if (!exportResponse.ok) {
-      throw new Error('Failed to generate file');
-    }
-
-    const blob = await exportResponse.blob();
-    const url = window.URL.createObjectURL(blob);
-
-    // Open PDF in new tab
-    if (format === 'pdf') {
-      window.open(url, '_blank');
-    }
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `consolidated_payslips_${new Date().getTime()}.${format === 'pdf' ? 'pdf' : 'xlsx'}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => window.URL.revokeObjectURL(url), 100);
-  }
-
-  // Modal event listeners
-  closePreviewBtn.addEventListener('click', () => {
-    previewModal.classList.add('hidden');
-  });
-
-  cancelPreviewBtn.addEventListener('click', () => {
-    previewModal.classList.add('hidden');
-  });
-
-  downloadPreviewBtn.addEventListener('click', async () => {
-    try {
-      const selectedFormat = document.querySelector('input[name="consFormat"]:checked').value;
-      await downloadPayslips(currentPayslipData, selectedFormat);
-      previewModal.classList.add('hidden');
-      successMessage.textContent = 'Consolidated payslip downloaded successfully!';
-      successModal.classList.remove('hidden');
-    } catch (error) {
-      errorMessage.textContent = 'Failed to download payslip. Please try again.';
-      errorModal.classList.remove('hidden');
-    }
-  });
-
-  successOkBtn.addEventListener('click', () => {
-    successModal.classList.add('hidden');
-  });
-
-  errorOkBtn.addEventListener('click', () => {
-    errorModal.classList.add('hidden');
-  });
-
-  clearBtn.addEventListener('click', () => {
-    currentPayslipData = null;
-  });
-
-  // Initialize
-  toggleInputs();
-  loadPayrollClasses();
-  fetchDatabaseName();
-})();
+    // ── Init ───────────────────────────────────────────────────────
+    toggleInputs();
+    loadPayrollClasses();
+    fetchDatabaseName();
+  })();
 </script>

@@ -161,7 +161,7 @@ router.post('/process-monthend', verifyToken, async (req, res) => {
             (procedure_name = 'sp_extractrec_optimized') DESC,
             completed_at DESC
           LIMIT 1;
-`,
+        `,
         [currentPeriod.year, currentPeriod.month]
       );
       
@@ -575,5 +575,3 @@ router.get('/yearend-status', verifyToken, async (req, res) => {
 });
 
 module.exports = router;
-
-

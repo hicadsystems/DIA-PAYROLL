@@ -19,15 +19,15 @@ class MySQLAdapter {
       idleTimeout: 900000,
       connectTimeout: 60000,
       multipleStatements: false,
-      timezone: '+00:00',
-      charset: 'utf8mb4'
+      timezone: "+00:00",
+      charset: "utf8mb4",
     });
 
     // Test connection
     const connection = await this.pool.getConnection();
-    await connection.query('SELECT 1');
+    await connection.query("SELECT 1");
     connection.release();
-    console.log('✅ MySQL pool initialized');
+    console.log("✅ MySQL pool initialized");
   }
 
   async query(database, sql, params = []) {
@@ -104,7 +104,7 @@ class MySQLAdapter {
     try {
       connection = await this.pool.getConnection();
       await connection.query(`USE \`${dbName}\``);
-      await connection.query('SELECT 1');
+      await connection.query("SELECT 1");
     } finally {
       if (connection) connection.release();
     }
@@ -112,7 +112,7 @@ class MySQLAdapter {
 
   async healthCheck() {
     const connection = await this.pool.getConnection();
-    await connection.query('SELECT 1 as health_check');
+    await connection.query("SELECT 1 as health_check");
     connection.release();
   }
 
@@ -121,19 +121,19 @@ class MySQLAdapter {
     return {
       totalConnections: this.pool.pool._allConnections.length,
       freeConnections: this.pool.pool._freeConnections.length,
-      usedConnections: this.pool.pool._allConnections.length - this.pool.pool._freeConnections.length,
-      queuedRequests: this.pool.pool._connectionQueue.length
+      usedConnections:
+        this.pool.pool._allConnections.length -
+        this.pool.pool._freeConnections.length,
+      queuedRequests: this.pool.pool._connectionQueue.length,
     };
   }
 
   async close() {
     if (this.pool) {
       await this.pool.end();
-      console.log('✅ MySQL pool closed');
+      console.log("✅ MySQL pool closed");
     }
   }
 }
 
 module.exports = MySQLAdapter;
-
-

@@ -333,10 +333,10 @@ class UserNotificationSystem {
     floatingNotif.className = 'fixed top-32 left-1/2 transform -translate-x-1/2 bg-white shadow-xl rounded-lg p-4 border-l-4 z-50 min-w-[280px] opacity-0';
     
     const borderColors = {
-      success: 'border-green-500',
+      success: 'border-blue-500',
       warning: 'border-yellow-500',
       error: 'border-red-500',
-      info: 'border-blue-500'
+      info: 'border-green-500'
     };
     floatingNotif.classList.add(borderColors[event.type]);
     
@@ -682,7 +682,7 @@ class UserNotificationSystem {
       success: '<i class="fas fa-check-circle text-success" style="font-size: 20px"></i>',
       warning: '<i class="fas fa-exclamation-triangle text-yellow-500 text-xl"></i>',
       error: '<i class="fas fa-times-circle text-red-500 text-xl"></i>',
-      info: '<i class="fas fa-info-circle text-blue-500 text-xl"></i>'
+      info: '<i class="fas fa-info-circle text-green-500 text-xl"></i>'
     };
     return icons[type] || icons.info;
   }
@@ -778,4 +778,3 @@ document.addEventListener('DOMContentLoaded', () => {
 window.addEventListener('beforeunload', () => {
   window.notificationSystem?.destroy();
 });
-
