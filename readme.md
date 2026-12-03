@@ -149,9 +149,6 @@ PHASE 6: PAYMENT & COMMUNICATION
     ├─ Reads py_mastercum.his_netmth
     ├─ Creates messages with net pay amount
     └─ Inserts into fl_pendingSMS
-
-13. IPPIS INTEGRATION (py_pullippis_payments)
-    └─ Stores IPPIS payments to py_ipis_payhistory
 ```
 
 ## **KEY TABLES & THEIR ROLES**
@@ -176,8 +173,7 @@ WORKING TABLES (Cleared/Rebuilt Monthly):
 HISTORY TABLES (Permanent Archive):
 ├─ py_payhistory → 12-column structure (NIGHTMARE!)
 │  └─ amtthismth1, amtthismth2...amtthismth12
-├─ py_inputhistory → Input audit trail
-└─ py_ipis_payhistory → IPPIS integration data
+└─ py_inputhistory → Input audit trail
 
 BACKUP TABLES (Rollback Safety):
 ├─ py_bakinppayded, py_bakmaspayded

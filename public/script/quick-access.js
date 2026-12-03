@@ -338,18 +338,6 @@ class QuickAccessManager {
         section: "emolument-form-processing",
         title: "Emolument Form Processing",
       },
-      "ippis-payments": {
-        id: "ippis-payments",
-        label: "IPPIS Payments",
-        section: "ippis-payments",
-        title: "Pull IPPIS Payments",
-      },
-      "consolidated-payslip": {
-        id: "consolidated-payslip",
-        label: "Consolidated Payslip",
-        section: "consolidated-payslip",
-        title: "Consolidated Payslip",
-      },
       "database-backup": {
         id: "database-backup",
         label: "Payroll Class Backup",
@@ -512,7 +500,6 @@ class QuickAccessManager {
       ],
       MANAGER: [
         "pay-slips",
-        "ippis-payments",
         "irregular-one-off-calculations",
         "salary-scale-information",
         "current-personnel",

@@ -240,9 +240,8 @@ INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) V
 -- Utilities submenu
 INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) VALUES
 ('emolument-form-processing', 'Emolument Form Processing', @utilities_id, 1, 'item'),
-('ippis-payments', 'Pull IPPIS Payments', @utilities_id, 2, 'item'),
-('database-backup', 'Database Backup', @utilities_id, 3, 'item'),
-('database-restore', 'Database Restore', @utilities_id, 4, 'item');
+('database-backup', 'Database Backup', @utilities_id, 2, 'item'),
+('database-restore', 'Database Restore', @utilities_id, 3, 'item');
 
 -- Reports submenu
 INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) VALUES

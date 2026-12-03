@@ -16,10 +16,10 @@ const verifyToken = require("../../../middware/authentication");
 const engine = require("./payslip.engine");
 
 // Who may search for and generate other personnel's payslips: HICAD, plus any
-// payroll role that Role Permissions lets see Reports > Payslips (or
-// Consolidated Payslips) in the payroll dashboard. The payslip page asks
-// /access to decide whether to show its Admin tab, so both agree.
-const PAYSLIP_MENU_KEYS = ["pay-slips", "consolidated-payslip"];
+// payroll role that Role Permissions lets see Reports > Payslips in the
+// payroll dashboard. The payslip page asks /access to decide whether to
+// show its Admin tab, so both agree.
+const PAYSLIP_MENU_KEYS = ["pay-slips"];
 
 async function isPayslipAdmin(req) {
   const role = String(req.user_role || "").trim();

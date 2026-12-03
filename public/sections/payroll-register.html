@@ -142,7 +142,7 @@
       </div>
     </div>
 
-    <!-- Output Format + IPPIS on same line -->
+    <!-- Output Format -->
     <div>
       <label class="block font-medium mb-2">Output Format</label>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -157,11 +157,6 @@
         <div class="hidden flex items-center gap-2">
           <input type="checkbox" id="payrollSummary" class="h-4 w-4">
           <label for="payrollSummary" class="text-sm">Summary Report</label>
-        </div>
-        <!-- IPPIS — now visible, on same line -->
-        <div class="flex items-center gap-2">
-          <input type="checkbox" id="payrollIppis" class="h-4 w-4">
-          <label for="payrollIppis" class="text-sm">Use IPPIS</label>
         </div>
       </div>
     </div>
@@ -355,7 +350,6 @@
     const headerType = payrollHeaderType.value;          // 'code' | 'description'
     const reportType = payrollReportType.value;          // 'both' | 'earnings' | 'deductions'
     const summary = document.getElementById('payrollSummary').checked;
-    const useIppis = document.getElementById('payrollIppis').checked ? 'Y' : 'N';
 
     const period = year + String(month).padStart(2, '0'); // YYYYMM
 
@@ -388,7 +382,7 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          period, useIppis, printRange: printRange ? '1' : '0',
+          period, printRange: printRange ? '1' : '0',
           useCodeHeader: headerType === 'code' ? 'true' : 'false',
           reportType,
           summary: summary ? '1' : '0',
@@ -424,11 +418,11 @@
         dlBtn.textContent = 'Download PDF';
       } else {
         iframe.srcdoc = `<div style="font-family:Arial,sans-serif;padding:40px;text-align:center;color:#555;">
-          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 16px;display:block;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 16px;display:block;">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
             <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
           </svg>
-          <p style="font-size:16pt;font-weight:bold;color:#15803d;margin-bottom:8px;">Excel Report Ready</p>
+          <p style="font-size:16pt;font-weight:bold;color:#166534;margin-bottom:8px;">Excel Report Ready</p>
           <p style="font-size:10pt;">Click <strong>Download Excel</strong> below to save the file.</p>
         </div>`;
         iframe.style.minHeight = '';
@@ -486,7 +480,6 @@
       payrollYear.value = new Date().getFullYear();
       payrollHeaderType.value = '';
       payrollReportType.value = 'both';
-      document.getElementById('payrollIppis').checked = false;
     }, 0);
   });
 

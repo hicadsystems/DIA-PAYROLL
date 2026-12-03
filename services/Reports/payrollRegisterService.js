@@ -21,7 +21,6 @@ class PayrollRegisterService {
       payrollClass,
       username,
       printRange,
-      useIppis,
       reportType,
     } = params;
 
@@ -29,7 +28,7 @@ class PayrollRegisterService {
     const p_lastno = empnoTo || "";
     const p_payrollclass = payrollClass || "";
     const p_printind = printRange ? "1" : "0";
-    const p_useippis = useIppis || "N";
+    const p_useippis = "N"; // DIA has no IPPIS; the procedure still takes the flag
 
     // ── 1. Run the stored procedure ─────────────────────────────────────────
     const [results] = await pool.query(
@@ -85,7 +84,7 @@ class PayrollRegisterService {
   //     employees: [ { serviceno, title, fullname, ..., earnings[], deductions[], totals } ]
   //   }
   // ==========================================================================
-  mapData(rawRows, colRows, period, useIppis, className, reportType) {
+  mapData(rawRows, colRows, period, className, reportType) {
     const earningCols = colRows.filter((c) =>
       ["BP", "BT", "PT"].includes(c.bpc),
     );
@@ -113,7 +112,6 @@ class PayrollRegisterService {
           payclass: row.payclass,
           payclass_name: className || row.payclass,
           period,
-          useIppis,
           earnings: [],
           deductions: [],
           totals: {

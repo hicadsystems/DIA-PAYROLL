@@ -300,7 +300,7 @@ class ReportController extends BaseReportController {
       const workbook = new ExcelJS.Workbook();
 
       // ── Colours — taken directly from the payslip CSS ────────────────────
-      const BLUE = "FF15803D"; // #15803d — headings, section headers
+      const BLUE = "FF166534"; // #166534 DIA dark green — headings, section headers
       const GREY_DARK = "FF1A1A1A"; // #1a1a1a — amounts, bold labels
       const GREY_MID = "FF4A4A4A"; // #4a4a4a — descriptions, info values
       const GREY_BG = "FFF5F5F5"; // #f5f5f5 — .total-row bg
@@ -348,7 +348,7 @@ class ReportController extends BaseReportController {
           return r;
         };
 
-        // .section-header — blue bold label, light blue bg
+        // .section-header — green bold label, light green bg
         const addSectionHeader = (text) => {
           const r = ws.addRow([text]);
           ws.mergeCells(r.number, 1, r.number, COLS);

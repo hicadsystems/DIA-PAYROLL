@@ -107,7 +107,8 @@ const FIELD_MAPPING = {
   "Emolument Form": "emolumentform",
   "NHF Code": "NHFcode",
   "Bank Code": "Bankcode",
-  "IPPIS NO": "InternalACNo",
+  "Internal A/C No": "InternalACNo",
+  "Internal AC No": "InternalACNo",
   Country: "Country",
   "Accommodation Type": "accomm_type",
   "Rent Subsidy": "rent_subsidy",
@@ -474,7 +475,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     mainHeader.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" }, // Dark navy blue
+      fgColor: { argb: "FF14532D" }, // DIA dark green
     };
     mainHeader.border = {
       bottom: { style: "thin", color: { argb: "FF000000" } },
@@ -505,7 +506,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     // Empty row 3
     worksheet.getRow(3).height = 5;
 
-    // Column headers - Row 4 with darker blue background
+    // Column headers - Row 4 with DIA green background
     const headers = [
       "Svc. No.",
       "Rank",
@@ -541,7 +542,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF2E5C8A" }, // Darker blue (similar to your image)
+        fgColor: { argb: "FF15803D" }, // DIA green
       };
       cell.border = {
         top: { style: "thin", color: { argb: "FF000000" } },
@@ -651,7 +652,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     instrHeader.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
     instructionsSheet.getRow(1).height = 25;
 

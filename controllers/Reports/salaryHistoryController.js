@@ -1,6 +1,5 @@
 // ============================================================================
 // FILE: controllers/Reports/salaryHistoryController.js
-// Follows same pattern as ConsolidatedPayslipController
 // Data logic lives in salaryHistoryService — this handles HTTP only
 // ============================================================================
 const BaseReportController = require("../Reports/reportsFallbackController");
@@ -77,7 +76,7 @@ class SalaryHistoryController extends BaseReportController {
       });
     });
 
-    // Helper to create inline arrays in templates: (array "IPPIS" "NAVY")
+    // Helper to create inline arrays in templates: (array "BP" "PT")
     Handlebars.registerHelper("array", function () {
       return Array.prototype.slice.call(arguments, 0, arguments.length - 1);
     });
@@ -102,7 +101,6 @@ class SalaryHistoryController extends BaseReportController {
       toPeriod,
       payrollClass,
       printRange,
-      useIppis,
     } = req.body;
 
     const username = req.user_fullname || req.user_id;
@@ -160,7 +158,6 @@ class SalaryHistoryController extends BaseReportController {
     console.log("payrollClass:", payrollClass);
     console.log("username:    ", username);
     console.log("printRange:  ", printRange);
-    console.log("useIppis:    ", useIppis);
     console.log("=================================");
 
     try {
@@ -173,7 +170,6 @@ class SalaryHistoryController extends BaseReportController {
           payrollClass,
           username,
           printRange: !!printRange,
-          useIppis: useIppis || "N",
         },
       );
 
@@ -193,7 +189,6 @@ class SalaryHistoryController extends BaseReportController {
         fromPeriod,
         toPeriod,
         months,
-        useIppis === "Y",
         className,
       );
 
@@ -306,14 +301,13 @@ class SalaryHistoryController extends BaseReportController {
 
         const periods = emp.periods || [];
         const rows = emp.rows || [];
-        const useIppis = !!emp.useIppis;
         const n = periods.length;
 
         // Title block
         ws.mergeCells(1, 1, 1, n + 1);
         Object.assign(ws.getCell("A1"), {
           value: "DEFENCE INTELLIGENCE AGENCY — CENTRAL PAY OFFICE",
-          font: { bold: true, size: 12, color: { argb: "FF15803D" } },
+          font: { bold: true, size: 12, color: { argb: "FF166534" } },
           alignment: { horizontal: "center" },
         });
 
@@ -337,18 +331,18 @@ class SalaryHistoryController extends BaseReportController {
           ...periods.map((p) => this._periodLabel(p)),
         ]);
         hdr.eachCell((cell) => {
-          cell.font = { bold: true, color: { argb: "FF15803D" } };
+          cell.font = { bold: true, color: { argb: "FF166534" } };
           cell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: "FFE8F0FE" },
+            fgColor: { argb: "FFE8F5EC" },
           };
           cell.alignment = { horizontal: cell.col === 1 ? "left" : "right" };
           cell.border = {
-            top: { style: "thin", color: { argb: "FF93C5FD" } },
-            bottom: { style: "medium", color: { argb: "FF0056A0" } },
-            left: { style: "thin", color: { argb: "FF93C5FD" } },
-            right: { style: "thin", color: { argb: "FF93C5FD" } },
+            top: { style: "thin", color: { argb: "FF86EFAC" } },
+            bottom: { style: "medium", color: { argb: "FF166534" } },
+            left: { style: "thin", color: { argb: "FF86EFAC" } },
+            right: { style: "thin", color: { argb: "FF86EFAC" } },
           };
         });
         ws.getColumn(1).width = 35;
@@ -370,7 +364,7 @@ class SalaryHistoryController extends BaseReportController {
           );
           return s;
         };
-        const addLabel = (label, bg = "FFE8F0FE", fg = "FF15803D") => {
+        const addLabel = (label, bg = "FFE8F5EC", fg = "FF166534") => {
           const r = ws.addRow([label, ...new Array(n).fill("")]);
           r.eachCell((c) => {
             c.font = { bold: true, color: { argb: fg } };
@@ -383,10 +377,10 @@ class SalaryHistoryController extends BaseReportController {
           ws.mergeCells(r.number, 1, r.number, n + 1);
         };
         const cellBorder = {
-          top: { style: "thin", color: { argb: "FFC8D4E8" } },
-          bottom: { style: "thin", color: { argb: "FFC8D4E8" } },
-          left: { style: "thin", color: { argb: "FFC8D4E8" } },
-          right: { style: "thin", color: { argb: "FFC8D4E8" } },
+          top: { style: "thin", color: { argb: "FFC8E0D0" } },
+          bottom: { style: "thin", color: { argb: "FFC8E0D0" } },
+          left: { style: "thin", color: { argb: "FFC8E0D0" } },
+          right: { style: "thin", color: { argb: "FFC8E0D0" } },
         };
 
         const addData = (desc, amounts) => {
@@ -425,7 +419,7 @@ class SalaryHistoryController extends BaseReportController {
             c.fill = {
               type: "pattern",
               pattern: "solid",
-              fgColor: { argb: "FF15803D" },
+              fgColor: { argb: "FF166534" },
             };
           });
           for (let i = 2; i <= n + 1; i++) {
@@ -434,76 +428,19 @@ class SalaryHistoryController extends BaseReportController {
           }
         };
 
-        if (!useIppis) {
-          const earnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
-          const deductions = rows.filter((r) => ["PR", "OT"].includes(r.bpc));
-          const emolTotals = colTotals(earnings);
-          const dedTotals = colTotals(deductions);
-          const netTotals = emolTotals.map((v, i) => v - dedTotals[i]);
+        const earnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
+        const deductions = rows.filter((r) => ["PR", "OT"].includes(r.bpc));
+        const emolTotals = colTotals(earnings);
+        const dedTotals = colTotals(deductions);
+        const netTotals = emolTotals.map((v, i) => v - dedTotals[i]);
 
-          addLabel("EARNINGS");
-          earnings.forEach((r) => addData(r.description, r.amounts));
-          addTotal("Total Emolument", emolTotals);
-          addLabel("DEDUCTIONS");
-          deductions.forEach((r) => addData(r.description, r.amounts));
-          addTotal("Total Deduction", dedTotals);
-          addNet("NET", netTotals);
-        } else {
-          // ── IPPIS block: Taxable + Deductions ──
-          const ippisTaxable = rows.filter(
-            (r) => r.source === "IPPIS" && r.bpc === "BP",
-          );
-          const ippisDeductions = rows.filter(
-            (r) => r.source === "IPPIS" && ["PR", "OT"].includes(r.bpc),
-          );
-          const ippisTaxTotals = colTotals(ippisTaxable);
-          const ippisDedTotals = colTotals(ippisDeductions);
-          const ippisNet = ippisTaxTotals.map((v, i) => v - ippisDedTotals[i]);
-
-          addLabel("IPPIS", "FFFEF3C7", "FF92400E");
-          if (ippisTaxable.length) {
-            addLabel("Taxable Payment");
-            ippisTaxable.forEach((r) => addData(r.description, r.amounts));
-            addTotal("Total Taxable Payment", ippisTaxTotals);
-          }
-          if (ippisDeductions.length) {
-            addLabel("Deductions");
-            ippisDeductions.forEach((r) => addData(r.description, r.amounts));
-          }
-          addTotal("IPPIS Total", ippisNet);
-
-          // ── NAVY block: Non-Taxable + Deductions ──
-          const navyNonTaxable = rows.filter(
-            (r) => r.source === "NAVY" && r.bpc === "PT",
-          );
-          const navyDeductions = rows.filter(
-            (r) => r.source === "NAVY" && ["PR", "OT"].includes(r.bpc),
-          );
-          const navyNTTotals = colTotals(navyNonTaxable);
-          const navyDedTotals = colTotals(navyDeductions);
-          const navyNet = navyNTTotals.map((v, i) => v - navyDedTotals[i]);
-
-          addLabel("NAVY", "FFFEF3C7", "FF92400E");
-          if (navyNonTaxable.length) {
-            addLabel("Non-Taxable Payment");
-            navyNonTaxable.forEach((r) => addData(r.description, r.amounts));
-          }
-          if (navyDeductions.length) {
-            addLabel("Deductions");
-            navyDeductions.forEach((r) => addData(r.description, r.amounts));
-          }
-          addTotal("NAVY Total", navyNet);
-
-          // ── Grand NET ──
-          const allEarnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
-          const allDeductions = rows.filter((r) =>
-            ["PR", "OT"].includes(r.bpc),
-          );
-          const grandNet = colTotals(allEarnings).map(
-            (v, i) => v - colTotals(allDeductions)[i],
-          );
-          addNet("NET(IPPIS + NAVY)", grandNet);
-        }
+        addLabel("EARNINGS");
+        earnings.forEach((r) => addData(r.description, r.amounts));
+        addTotal("Total Emolument", emolTotals);
+        addLabel("DEDUCTIONS");
+        deductions.forEach((r) => addData(r.description, r.amounts));
+        addTotal("Total Deduction", dedTotals);
+        addNet("NET", netTotals);
       });
 
       res.setHeader(
@@ -592,7 +529,7 @@ class SalaryHistoryController extends BaseReportController {
   }
 
   // ==========================================================================
-  // GET CLASS NAME (same pattern as consolidated controller)
+  // GET CLASS NAME
   // ==========================================================================
   async getDatabaseNameFromRequest(req) {
     const currentDb = req.current_class;

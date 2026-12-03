@@ -196,7 +196,7 @@ class SalarySummaryController extends BaseReportController {
     titleCell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
 
     // Period info
@@ -238,7 +238,7 @@ class SalarySummaryController extends BaseReportController {
     headerRow.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF15803D" },
+      fgColor: { argb: "FF166534" },
     };
     headerRow.height = 25;
     headerRow.alignment = {

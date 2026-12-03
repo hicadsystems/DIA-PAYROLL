@@ -234,12 +234,12 @@ class PayPeriodReportController extends BaseReportController {
           worksheet.mergeCells(rowNum, 1, rowNum, columns.length);
           const cell = worksheet.getCell(rowNum, 1);
           cell.value = row.__groupLabel;
-          cell.font = { bold: true, size: 10, color: { argb: "FF15803D" } };
+          cell.font = { bold: true, size: 10, color: { argb: "FF166534" } };
           cell.alignment = { horizontal: "left", vertical: "middle" };
           cell.fill = {
             type: "pattern",
             pattern: "solid",
-            fgColor: { argb: "FFEAF1FB" },
+            fgColor: { argb: "FFE8F5EC" },
           };
           worksheet.getRow(rowNum).height = 20;
           return;

@@ -122,7 +122,7 @@ class EmployeeChangeHistoryController extends BaseReportController {
     titleCell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
 
     // Period info
@@ -171,7 +171,7 @@ class EmployeeChangeHistoryController extends BaseReportController {
       empHeaderCell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF0070C0" },
+        fgColor: { argb: "FF166534" },
       };
       currentRow++;
 
@@ -189,7 +189,7 @@ class EmployeeChangeHistoryController extends BaseReportController {
         headerRow.getCell(col).fill = {
           type: "pattern",
           pattern: "solid",
-          fgColor: { argb: "FFD9E1F2" },
+          fgColor: { argb: "FFDCEFE2" },
         };
         headerRow.getCell(col).border = {
           top: { style: "thin" },

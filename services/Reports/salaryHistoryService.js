@@ -17,15 +17,14 @@ class SalaryHistoryService {
       toPeriod,
       payrollClass,
       username,
-      printRange,
-      useIppis
+      printRange
     } = params;
 
     const p_empnumber    = empnoFrom    || '';
     const p_lastno       = empnoTo      || '';
     const p_payrollclass = payrollClass || '';
     const p_printind     = printRange   ? '1' : '0';
-    const p_useippis     = useIppis     || 'N';
+    const p_useippis     = 'N'; // DIA has no IPPIS; the procedure still takes the flag
 
     // Call stored procedure
     const [results] = await pool.query(
@@ -49,7 +48,7 @@ class SalaryHistoryService {
   // ==========================================================================
   // MAP: Shape raw DB rows into per-employee frontend objects
   // ==========================================================================
-  mapData(rawRows, fromPeriod, toPeriod, numPeriods, useIppis, className) {
+  mapData(rawRows, fromPeriod, toPeriod, numPeriods, className) {
     // Build ordered period list
     const periods = [];
     let yr = parseInt(fromPeriod.substring(0, 4));
@@ -73,7 +72,6 @@ class SalaryHistoryService {
           fromPeriod,
           toPeriod,
           periods,
-          useIppis,
           rows: []
         });
       }

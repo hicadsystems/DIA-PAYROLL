@@ -9,8 +9,8 @@ const EXCEL_CONFIG = {
     address: "ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY",
   },
   colors: {
-    primary: "15803d", // Blue for headers
-    secondary: "2E75B6",
+    primary: "166534", // DIA dark green for headers
+    secondary: "15803d", // DIA green
     headerBg: "f9fafb", // Light gray for header background
     altRow: "F9FAFB", // Alternate row color
     totalBg: "E5E7EB", // Total row background

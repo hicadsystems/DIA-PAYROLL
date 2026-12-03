@@ -125,7 +125,7 @@ class DuplicateAccountController extends BaseReportController {
     titleCell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
 
     // Filter info
@@ -218,7 +218,7 @@ class DuplicateAccountController extends BaseReportController {
         cell.fill = {
           type: "pattern",
           pattern: "solid",
-          fgColor: { argb: "FFD9E1F2" },
+          fgColor: { argb: "FFDCEFE2" },
         };
         cell.border = {
           top: { style: "thin" },

@@ -90,10 +90,6 @@
         <input type="radio" name="reportType" value="remittance" class="text-green-600">
         <span class="text-gray-700">Remittance Advice</span>
       </label>
-      <label class="hidden flex items-center space-x-2">
-        <input type="checkbox" id="chkIppis" class="text-green-600">
-        <span class="text-gray-700 font-semibold">IPPIS</span>
-      </label>
 
       <label class="flex items-center space-x-2">
         <input type="radio" name="reportType" value="summary" class="text-green-600">
@@ -259,7 +255,6 @@
     const specificPaymentType = document.getElementById('specificPaymentType');
     const chkAllClasses = document.getElementById('chkAllClasses');
     const chkUbaUpload = document.getElementById('chkUbaUpload');
-    const chkIppis = document.getElementById('chkIppis');
     const chkCopyToHistory = document.getElementById('chkCopyToHistory');
     const chkAllMembers = document.getElementById('chkAllMembers');
     const reportCancelBtn = document.getElementById('reportCancelBtn');
@@ -376,7 +371,6 @@
       const payrollClass = payrollClassSelect.value;
       const allClasses = chkAllClasses.checked;
       const ubaUpload = chkUbaUpload.checked;
-      const ippis = chkIppis.checked;
       const copyToHistory = chkCopyToHistory.checked;
 
       if (!payrollClass && !allClasses) {
@@ -395,8 +389,7 @@
           reportType: reportType,
           payrollClass: payrollClass,
           allClasses: allClasses,
-          ubaUpload: ubaUpload,
-          ippis: ippis
+          ubaUpload: ubaUpload
         };
 
         if (reportType === 'remittance' && specificPaymentType.value) {

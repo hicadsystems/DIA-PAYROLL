@@ -6,7 +6,7 @@
       @page {
         size: A4;
         margin: 5mm;
-        background-color: #f8fbff;
+        background-color: #f7fbf8;
       }
       body {
         font-family: Helvetica, Arial, sans-serif;
@@ -54,7 +54,7 @@
         font-weight: bold;
         margin-bottom: 2px;
         letter-spacing: 1.5px;
-        color: #15803d;
+        color: #166534;
         font-family: "Libre Baskerville", Georgia, serif;
       }
 
@@ -76,12 +76,12 @@
 
       .comparison-info {
         background-color: #eff6ff;
-        border-left: 4px solid #0070c0;
+        border-left: 4px solid #166534;
         padding: 8px 12px;
         margin-bottom: 15px;
         font-size: 9pt;
         font-style: italic;
-        color: #15803d;
+        color: #166534;
       }
 
       table {
@@ -92,14 +92,14 @@
       }
 
       th {
-        color: #15803d;
+        color: #166534;
         padding: 8px 4px;
         text-align: left;
         font-weight: bold;
         font-size: 8px;
         text-transform: uppercase;
         letter-spacing: 0.3px;
-        border-bottom: 1px solid #0056a0;
+        border-bottom: 1px solid #166534;
       }
 
       td {
@@ -209,15 +209,15 @@
       <tbody>
         {{#each (groupBy data 'pay_type')}}
         <!-- Pay Type Header -->
-        <tr style="color: #15803d">
+        <tr style="color: #166534">
           <td
             colspan="6"
             style="
               padding: 10px 6px;
               font-weight: bold;
               font-size: 9px;
-              border-top: 0.5px solid #0056a0;
-              border-bottom: 0.5px solid #0056a0;
+              border-top: 0.5px solid #166534;
+              border-bottom: 0.5px solid #166534;
             "
           >
             {{this.key}} - {{this.values.0.pay_type_description}}

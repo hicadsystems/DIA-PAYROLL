@@ -175,17 +175,6 @@
             <input type="radio" name="ps_format" value="excel" />
             <span>Excel</span>
           </label>
-          <!-- IPPIS checkbox -->
-          <div class="flex items-center space-x-2 pt-1">
-            <input
-              type="checkbox"
-              id="ps_ippis"
-              class="w-4 h-4 accent-green-600"
-            />
-            <label for="ps_ippis" class="text-sm font-medium text-gray-700">
-              IPPIS
-            </label>
-          </div>
         </div>
       </div>
 
@@ -351,17 +340,6 @@
             <input type="radio" name="sh_format" value="excel" />
             <span>Excel</span>
           </label>
-          <!-- IPPIS checkbox -->
-          <div class="flex items-center space-x-2 pt-1">
-            <input
-              type="checkbox"
-              id="sh_ippis"
-              class="w-4 h-4 accent-green-600"
-            />
-            <label for="sh_ippis" class="text-sm font-medium text-gray-700">
-              IPPIS
-            </label>
-          </div>
         </div>
       </div>
 
@@ -665,7 +643,6 @@
     const endNo = document.getElementById("ps_endNo");
     const genBtn = document.getElementById("ps_generateBtn");
     const clearBtn = document.getElementById("ps_clearBtn");
-    const ippisChk = document.getElementById("ps_ippis");
 
     function toggleInputs() {
       const v = document.querySelector('input[name="ps_people"]:checked').value;
@@ -735,88 +712,46 @@
       const yr = document.getElementById("ps_year").value;
       const mo = document.getElementById("ps_month").value;
       const cls = document.getElementById("ps_payrollClass").value;
-      const useIppis = ippisChk.checked;
 
       showLoading("Generating payslips...");
       genBtn.disabled = true;
 
       try {
-        if (useIppis) {
-          // ── CONSOLIDATED path ──────────────────────────────────
-          const period = yr + mo;
-          const body = {
-            period,
-            payrollClass: cls,
-            printRange: v !== "all",
-          };
-          if (v === "specific") {
-            body.employeeFrom = startNo.value;
-            body.employeeTo = endNo.value;
-          }
-          if (v === "individual") {
-            body.employeeFrom = startNo.value;
-            body.employeeTo = startNo.value;
-          }
-
-          const res = await auth.fetchWithAuth("/consolidated/generate", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token()}`,
-            },
-            body: JSON.stringify(body),
-          });
-          const result = await res.json();
-          hideLoading();
-          genBtn.disabled = false;
-          if (!result.success)
-            return showError(
-              result.error || "Failed to generate consolidated payslips.",
-            );
-          showPreview(
-            result.data,
-            fmt,
-            "consolidated",
-            `Consolidated Payslip — ${MONTH_NAMES[+mo]} ${yr}`,
-          );
-        } else {
-          // ── STANDARD NAVY path ─────────────────────────────────
-          const params = new URLSearchParams();
-          if (v === "all") {
-            params.append("optall", "1");
-            params.append("empno1", "");
-            params.append("empno2", "");
-          }
-          if (v === "specific") {
-            params.append("optrange", "1");
-            params.append("empno1", startNo.value);
-            params.append("empno2", endNo.value);
-          }
-          if (v === "individual") {
-            params.append("optindividual", "1");
-            params.append("empno1", startNo.value);
-            params.append("empno2", "");
-          }
-          params.append("branch", cls);
-          params.append("wxdate", new Date().toISOString().split("T")[0]);
-          params.append("year", yr);
-          params.append("month", mo);
-
-          const res = await auth.fetchWithAuth(`/payslips/generate?${params}`, {
-            headers: { Authorization: `Bearer ${token()}` },
-          });
-          const result = await res.json();
-          hideLoading();
-          genBtn.disabled = false;
-          if (!result.success || !result.data?.length)
-            return showError("No payslip data generated.");
-          showPreview(
-            result.data,
-            fmt,
-            "payslip",
-            `Payslip — ${MONTH_NAMES[+mo]} ${yr}`,
-          );
+        const params = new URLSearchParams();
+        if (v === "all") {
+          params.append("optall", "1");
+          params.append("empno1", "");
+          params.append("empno2", "");
         }
+        if (v === "specific") {
+          params.append("optrange", "1");
+          params.append("empno1", startNo.value);
+          params.append("empno2", endNo.value);
+        }
+        if (v === "individual") {
+          params.append("optindividual", "1");
+          params.append("empno1", startNo.value);
+          params.append("empno2", "");
+        }
+        params.append("branch", cls);
+        params.append("wxdate", new Date().toISOString().split("T")[0]);
+        params.append("year", yr);
+        params.append("month", mo);
+
+        const res = await auth.fetchWithAuth(`/payslips/generate?${params}`, {
+          headers: { Authorization: `Bearer ${token()}` },
+        });
+        const result = await res.json();
+        hideLoading();
+        genBtn.disabled = false;
+        if (!result.success || !result.data?.length)
+          return showError("No payslip data generated.");
+        showPreview(
+          result.data,
+          fmt,
+          "payslip",
+          `Payslip — ${MONTH_NAMES[+mo]} ${yr}`,
+        );
       } catch (e) {
         hideLoading();
         genBtn.disabled = false;
@@ -834,7 +769,6 @@
     const endNo = document.getElementById("sh_endNo");
     const genBtn = document.getElementById("sh_generateBtn");
     const clearBtn = document.getElementById("sh_clearBtn");
-    const ippisChk = document.getElementById("sh_ippis");
 
     function toggleInputs() {
       const v = document.querySelector('input[name="sh_people"]:checked').value;
@@ -905,7 +839,6 @@
         'input[name="sh_format"]:checked',
       ).value;
       const cls = document.getElementById("sh_payrollClass").value;
-      const useIppis = ippisChk.checked;
 
       showLoading("Generating salary history...");
       genBtn.disabled = true;
@@ -915,7 +848,6 @@
           fromPeriod,
           toPeriod,
           payrollClass: cls,
-          useIppis: useIppis ? "Y" : "N",
           printRange: v !== "all",
         };
         if (v === "specific") {
@@ -992,12 +924,6 @@
             Array.isArray(data) ? data : [data],
             logoDataUrl,
           );
-        } else if (type === "consolidated") {
-          // uses existing buildConsolidatedHTML from the consolidated script
-          html = buildConsolidatedHTML(
-            Array.isArray(data) ? data : [data],
-            logoDataUrl,
-          );
         } else {
           // standard payslip
           html = buildExactPayslipHTML(
@@ -1025,11 +951,6 @@
           fmt === "pdf"
             ? "/salary-history/export/pdf"
             : "/salary-history/export/excel";
-      else if (type === "consolidated")
-        endpoint =
-          fmt === "pdf"
-            ? "/consolidated/export/pdf"
-            : "/consolidated/export/excel";
       else
         endpoint =
           fmt === "pdf" ? "/payslips/export/pdf" : "/payslips/export/excel";
@@ -1150,7 +1071,7 @@
     .header-wrapper { display: flex; align-items: flex-start; margin-bottom: 6px; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; }
     .className { flex-shrink: 0; margin-right: 16px; align-self: center; font-size: 8pt; font-weight: bold; }
     .header { flex-grow: 1; text-align: center; }
-    .header h1 { font-size: 13pt; font-weight: bold; letter-spacing: 1.5px; color: #15803d; font-family: 'Libre Baskerville', Georgia, serif; }
+    .header h1 { font-size: 13pt; font-weight: bold; letter-spacing: 1.5px; color: #166534; font-family: 'Libre Baskerville', Georgia, serif; }
     .header h2 { font-size: 9pt; font-weight: normal; color: #4a4a4a; margin-top: 2px; font-family: 'Libre Baskerville', Georgia, serif; }
 
     .meta-row { display: flex; justify-content: space-between; align-items: center; margin: 5px 0 18px; font-size: 8pt; }
@@ -1173,7 +1094,7 @@
     thead th:first-child, tbody td:first-child { border-left: none; }
     thead th:last-child, tbody td:last-child { border-right: none; }
 
-    thead th { color: #15803d; text-align: left; font-weight: bold; font-size: ${cellFontSize}; text-transform: uppercase; letter-spacing: 0.3px; white-space: ${manyCol ? "normal" : "nowrap"}; background: #e8f0fe; border-bottom: 1.5px solid #0056A0; }
+    thead th { color: #166534; text-align: left; font-weight: bold; font-size: ${cellFontSize}; text-transform: uppercase; letter-spacing: 0.3px; white-space: ${manyCol ? "normal" : "nowrap"}; background: #e8f0fe; border-bottom: 1.5px solid #0056A0; }
     thead th.amt { text-align: right; min-width: ${amtMinWidth}; }
 
     tbody td.desc { color: #4a4a4a; font-size: ${cellFontSize}; }
@@ -1181,7 +1102,6 @@
     tbody td.ded-amt { text-align: right; font-family: 'Courier New', monospace; font-weight: 600; white-space: ${manyCol ? "normal" : "nowrap"}; font-size: ${cellFontSize}; min-width: ${amtMinWidth}; }
 
     tr.section-label td { background: #cfe2ff; color: #1e3a8a; font-weight: bold; font-size: 7pt; padding: 3px 4px; letter-spacing: 0.3px; text-transform: uppercase; white-space: nowrap; }
-    tr.source-label td { color: #1a1a1a; font-weight: bold; font-size: 8pt; padding: 5px 4px 3px 4px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1.5px solid #15803d; }
 
     tbody tr.total-row td { background-color: #f5f5f5; font-weight: 700; font-size: 7.5pt; padding: 3px 4px; color: #1e3a8a; }
     tbody tr.total-row td.amt { font-family: 'Courier New', monospace; text-align: right; color: #1e3a8a; }
@@ -1195,7 +1115,6 @@
       .map((emp) => {
         const periods = emp.periods || [];
         const rows = emp.rows || [];
-        const useIppis = !!emp.useIppis;
         const numCols = periods.length;
 
         const colHeaders = `
@@ -1223,16 +1142,6 @@
             .join("");
         }
 
-        function renderDedAmtCells(amounts) {
-          return new Array(numCols)
-            .fill(0)
-            .map((_, i) => {
-              const v = fmtAmt(amounts[i]);
-              return `<td class="ded-amt">${v ? "(&#x20A6;" + v + ")" : ""}</td>`;
-            })
-            .join("");
-        }
-
         function renderTotalCells(sums) {
           return sums
             .map(
@@ -1244,77 +1153,25 @@
 
         let tableBody = "";
 
-        if (!useIppis) {
-          const earnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
-          const deductions = rows.filter((r) => ["PR", "OT"].includes(r.bpc));
-          const emolTotals = colTotals(earnings);
-          const dedTotals = colTotals(deductions);
-          const netTotals = emolTotals.map((v, i) => v - dedTotals[i]);
+        const earnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
+        const deductions = rows.filter((r) => ["PR", "OT"].includes(r.bpc));
+        const emolTotals = colTotals(earnings);
+        const dedTotals = colTotals(deductions);
+        const netTotals = emolTotals.map((v, i) => v - dedTotals[i]);
 
-          tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Earnings</td></tr>`;
-          earnings.forEach((r) => {
-            tableBody += `<tr><td class="desc" style="white-space:nowrap;">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
-          });
-          tableBody += `<tr class="total-row"><td><strong>Total Emolument</strong></td>${renderTotalCells(emolTotals)}</tr>`;
+        tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Earnings</td></tr>`;
+        earnings.forEach((r) => {
+          tableBody += `<tr><td class="desc" style="white-space:nowrap;">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
+        });
+        tableBody += `<tr class="total-row"><td><strong>Total Emolument</strong></td>${renderTotalCells(emolTotals)}</tr>`;
 
-          tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Deductions</td></tr>`;
-          deductions.forEach((r) => {
-            tableBody += `<tr><td class="desc">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
-          });
-          tableBody += `<tr class="total-row"><td><strong>Total Deduction</strong></td>${renderTotalCells(dedTotals)}</tr>`;
+        tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Deductions</td></tr>`;
+        deductions.forEach((r) => {
+          tableBody += `<tr><td class="desc">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
+        });
+        tableBody += `<tr class="total-row"><td><strong>Total Deduction</strong></td>${renderTotalCells(dedTotals)}</tr>`;
 
-          tableBody += `<tr class="net-row"><td><strong>NET</strong></td>${netTotals.map((s) => `<td class="amt">${s !== 0 ? "&#x20A6;" + fmtAmt(s) : ""}</td>`).join("")}</tr>`;
-        } else {
-          ["IPPIS", "NAVY"].forEach((src) => {
-            const srcRows = rows.filter((r) => r.source === src);
-            const earnings = srcRows.filter((r) =>
-              ["BP", "PT"].includes(r.bpc),
-            );
-            const deductions = srcRows.filter((r) =>
-              ["PR", "OT"].includes(r.bpc),
-            );
-            const taxable = srcRows.filter((r) => r.bpc === "BP");
-            const nonTaxable = srcRows.filter((r) => r.bpc === "PT");
-            const emolTotals = colTotals(earnings);
-            const dedTotals = colTotals(deductions);
-            const srcNetTotals = emolTotals.map((v, i) => v - dedTotals[i]);
-
-            tableBody += `<tr class="source-label"><td colspan="${numCols + 1}">${src}</td></tr>`;
-
-            if (taxable.length) {
-              tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Taxable Payment</td></tr>`;
-              taxable.forEach((r) => {
-                tableBody += `<tr><td class="desc" style="white-space:nowrap;">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
-              });
-            }
-            if (nonTaxable.length) {
-              tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Non-Taxable Payment</td></tr>`;
-              nonTaxable.forEach((r) => {
-                tableBody += `<tr><td class="desc">${esc(r.description)}</td>${renderAmtCells(r.amounts)}</tr>`;
-              });
-            }
-            if (src === "IPPIS") {
-              tableBody += `<tr class="total-row"><td><strong>Total Taxable Payment</strong></td>${renderTotalCells(emolTotals)}</tr>`;
-            }
-            if (deductions.length) {
-              tableBody += `<tr class="section-label"><td colspan="${numCols + 1}">Deductions</td></tr>`;
-              deductions.forEach((r) => {
-                tableBody += `<tr><td class="desc">${esc(r.description)}</td>${renderDedAmtCells(r.amounts)}</tr>`;
-              });
-              //tableBody += `<tr class="total-row"><td><strong>${src} Total Deduction</strong></td>${renderTotalCells(dedTotals)}</tr>`;
-            }
-            tableBody += `<tr class="total-row"><td><strong>${src} Total</strong></td>${srcNetTotals.map((s) => `<td class="amt">${s !== 0 ? "&#x20A6;" + fmtAmt(s) : ""}</td>`).join("")}</tr>`;
-          });
-
-          const allEarnings = rows.filter((r) => ["BP", "PT"].includes(r.bpc));
-          const allDeductions = rows.filter((r) =>
-            ["PR", "OT"].includes(r.bpc),
-          );
-          const grandEmol = colTotals(allEarnings);
-          const grandDed = colTotals(allDeductions);
-          const grandNet = grandEmol.map((v, i) => v - grandDed[i]);
-          tableBody += `<tr class="net-row"><td><strong>NET(IPPIS + NAVY)</strong></td>${grandNet.map((s) => `<td class="amt">${s !== 0 ? "&#x20A6;" + fmtAmt(s) : ""}</td>`).join("")}</tr>`;
-        }
+        tableBody += `<tr class="net-row"><td><strong>NET</strong></td>${netTotals.map((s) => `<td class="amt">${s !== 0 ? "&#x20A6;" + fmtAmt(s) : ""}</td>`).join("")}</tr>`;
 
         const pageWidth = manyCol ? "1250px" : "1050px";
         return `
@@ -1451,7 +1308,7 @@
       .header { flex-grow: 1; text-align: center; }
       .header h1 {
         font-size: 13pt; font-weight: bold; margin-bottom: 2px; letter-spacing: 1.5px;
-        color: #15803d; font-family: 'Libre Baskerville', Georgia, serif;
+        color: #166534; font-family: 'Libre Baskerville', Georgia, serif;
       }
       .header h2 {
         font-size: 10pt; font-weight: normal; margin-top: 2px; color: #4a4a4a;
@@ -1472,7 +1329,7 @@
       }
       .section-header {
         font-size: 8pt; font-weight: bold; margin-top: 3px; margin-bottom: 4px;
-        padding: 2px 5px; color: #15803d; text-transform: uppercase;
+        padding: 2px 5px; color: #166534; text-transform: uppercase;
         letter-spacing: 0.5px; width: 70%;
       }
       .employee-info {
@@ -1527,7 +1384,7 @@
       .ded-header-row { width: 100%; display: flex; align-items: flex-end; }
       .ded-header-row .dh-label {
         width: 70%; flex-shrink: 0; font-size: 8pt; font-weight: bold;
-        margin-top: 3px; margin-bottom: 4px; padding: 2px 5px; color: #15803d;
+        margin-top: 3px; margin-bottom: 4px; padding: 2px 5px; color: #166534;
         text-transform: uppercase; letter-spacing: 0.5px;
       }
       .ded-header-row .dh-cols {
@@ -1765,7 +1622,7 @@
     </html>`;
   }
 
-  // ── Consolidated Payslip Helpers ─────────────────//
+  // ── Shared helpers (payslip preview) ─────────────//
   function esc(s) {
     if (s == null) return "";
     return String(s)
@@ -1792,233 +1649,6 @@
         });
   }
 
-  // ── Render one payment table (taxable / nontaxable) ────────────
-  function renderPayTable(items) {
-    if (!items || !items.length) return "";
-    return items
-      .map(
-        (item) =>
-          `<tr><td>${esc(item.description)}</td><td class="amount">&#x20A6;${fmt(item.amount)}</td></tr>`,
-      )
-      .join("");
-  }
-
-  // ── Render deductions — left 70% table + right 30% L.Bal/Os.Mths zone ──
-  function renderDedSection(items) {
-    if (!items || !items.length) return "";
-    const leftRows = items
-      .map(
-        (item) =>
-          `<tr><td class="ded-desc">${esc(item.description)}</td><td class="ded-amt">&#x20A6;${fmt(item.amount)}</td></tr>`,
-      )
-      .join("");
-    const rightRows = items
-      .map((item) => {
-        const lbal = item.loan_balance ? fmt(item.loan_balance) : "";
-        const osmth =
-          item.outstanding_months &&
-          item.outstanding_months !== "-" &&
-          item.outstanding_months !== 0
-            ? esc(String(item.outstanding_months))
-            : "";
-        const hasData = !!(lbal || osmth);
-        return `<div class="rz-row ${hasData ? "rz-has-data" : "rz-empty"}">
-          <span class="rz-lbal">${lbal}</span>
-          <span class="rz-osmths">${osmth}</span>
-        </div>`;
-      })
-      .join("");
-    return `<div class="full-row">
-        <div class="left-zone">
-          <table class="ded-table">
-            <colgroup><col class="col-desc"><col class="col-amt"></colgroup>
-            <tbody>${leftRows}</tbody>
-          </table>
-        </div>
-        <div class="right-zone"><div class="rz-rows">${rightRows}</div></div>
-      </div>`;
-  }
-
-  // ── Build one employee page ────────────────────────────────────
-  function renderEmployee(emp, globals) {
-    const nsitfRow = emp.nsitfcode
-      ? `<div class="info-row"><span class="info-label">RSA (Pension):</span><span class="info-value">${esc(emp.nsitfcode)}</span></div>`
-      : "";
-
-    // One block per pay source, in the same layout as the payslip:
-    // taxable + total, non-taxable + total, total emolument,
-    // deductions (L.Bal / Os.Mths) + total, then the source net.
-    function renderSource(src, label) {
-      if (!src) return "";
-      const taxableTotal = parseFloat(src.taxable_total) || 0;
-      const nonTaxableTotal = parseFloat(src.nontaxable_total) || 0;
-      return `<div class="source-header">${label}</div>
-        <div class="ded-header-row"><div class="dh-label">Taxable Payment</div></div>
-        <table class="items-table"><tbody>${renderPayTable(src.taxable)}</tbody></table>
-        <div class="total-row"><span class="label">Total Taxable Payment</span><span class="amount">&#x20A6;${fmt(taxableTotal)}</span></div>
-        <div class="section-header">Non-Taxable Payment</div>
-        <table class="items-table"><tbody>${renderPayTable(src.nontaxable)}</tbody></table>
-        <div class="total-row"><span class="label">Total Non-Taxable Payment</span><span class="amount">&#x20A6;${fmt(nonTaxableTotal)}</span></div>
-        <div class="emolument-row"><span class="label">Total Emolument</span><span class="amount">&#x20A6;${fmt(taxableTotal + nonTaxableTotal)}</span></div>
-        <div class="ded-header-row">
-          <div class="dh-label">Deductions</div>
-          <div class="dh-cols"><span class="dh-col">&#x20A6;L.Bal</span><span class="dh-col">Os.Mths</span></div>
-        </div>
-        ${renderDedSection(src.deductions)}
-        <div class="total-row"><span class="label">Total Deduction</span><span class="amount">&#x20A6;${fmt(src.deductions_total)}</span></div>
-        <div class="total-row source-net"><span class="label">${label} Net</span><span class="amount">&#x20A6;${fmt(src.net)}</span></div>`;
-    }
-
-    const ippisHtml = renderSource(emp.ippis, "IPPIS");
-    const navyHtml = renderSource(emp.navy, "DIA");
-
-    return `<div class="container">
-      <div class="header-wrapper">
-        <div class="className">${esc(globals.className)}</div>
-        <div class="header">
-          <h1>DEFENCE INTELLIGENCE AGENCY</h1>
-          <h2>ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY</h2>
-        </div>
-      </div>
-
-      <div class="pay-period">
-        <span class="pp-left"><strong>Pay Period:</strong> ${esc(emp.payroll_month)} ${esc(String(emp.payroll_year))}</span>
-        <span class="pp-center">${esc(globals.className)} CONSOLIDATED PAYSLIP</span>
-        <span class="pp-right"><strong>Produced On:</strong> ${globals.payDate}</span>
-      </div>
-
-      <div class="section-header">Personnel Information</div>
-      <div class="employee-info">
-        <div class="info-row"><span class="info-label">Name:</span><span class="info-value">${emp.title ? esc(emp.title) + ". " : ""}${esc(emp.surname)} ${esc(emp.othername)}</span></div>
-        <div class="info-row"><span class="info-label">Service No:</span><span class="info-value">${esc(emp.employee_id)}</span></div>
-        <div class="info-row"><span class="info-label">Grade:</span><span class="info-value">${esc(emp.gradelevel)}</span></div>
-        <div class="info-row"><span class="info-label">Department:</span><span class="info-value">${esc(emp.department)}</span></div>
-        <div class="info-row"><span class="info-label">Branch:</span><span class="info-value">${esc(emp.factory)}</span></div>
-        <div class="info-row"><span class="info-label">Bank Account:</span><span class="info-value">${esc(emp.bank_account_number)}${emp.bank_name ? " (" + esc(emp.bank_name) + ")" : ""}</span></div>
-        ${nsitfRow}
-      </div>
-
-      ${ippisHtml}
-      ${navyHtml}
-
-      <div class="net-pay">
-        <span class="label">Net Payment This Month</span>
-        <span class="amount">&#x20A6;${fmt(emp.net_pay)}</span>
-      </div>
-
-      <div class="footer"><p>All rights reserved &#xA9; Hicad Systems Limited.</p></div>
-    </div>`;
-  }
-
-  function buildConsolidatedHTML(employees, logoDataUrl) {
-    const logoUrl = logoDataUrl || "photos/logo.png";
-    const payDate = fmtDate(new Date().toISOString());
-    const selectedOption =
-      document.getElementById("ps_payrollClass").options[
-        document.getElementById("ps_payrollClass").selectedIndex
-      ];
-    const className =
-      selectedOption && selectedOption.text ? selectedOption.text : "";
-    const globals = { className, payDate };
-
-    const css = `
-        @page { size: A5; margin: 10mm; margin-top: 0.2mm; margin-bottom: 0.2mm; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { font-family: 'Helvetica','Arial',sans-serif; font-size: 7pt; color: #1a1a1a; line-height: 1.2; background-color: #d1d5db; }
-        body { background-color: transparent; margin: 0; padding: 16px 0; }
-
-        .container {
-          position: relative; width: 559px; min-height: 794px;
-          margin: 0 auto 24px auto; padding: 28px 28px 20px 28px;
-          background-color: #f8fbff; box-shadow: 0 4px 24px rgba(0,0,0,0.28); overflow: hidden; z-index: 1;
-        }
-        .container:last-child { margin-bottom: 0; }
-        .container::before {
-          content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-          background-image: url('${logoUrl}'); background-size: auto 100%;
-          background-repeat: no-repeat; background-position: center center;
-          opacity: 0.02; z-index: 0; pointer-events: none;
-        }
-        .container > * { position: relative; z-index: 1; }
-
-        @media print {
-          html { background: none; } body { padding: 0; }
-          .container { width:100%; min-height:0; margin:0; padding:10px; box-shadow:none; page-break-after:always; background-color:#f8fbff; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-          .container:last-child { page-break-after:auto; }
-          .container::before { position: fixed; }
-        }
-
-        .header-wrapper { display:flex; align-items:flex-start; margin-bottom:8px; border-bottom:2px solid #1a1a1a; padding-bottom:5px; }
-        .className { flex-shrink:0; margin-right:20px; align-self:center; font-size:7pt; }
-        .header { flex-grow:1; text-align:center; }
-        .header h1 { font-size:13pt; font-weight:bold; margin-bottom:2px; letter-spacing:1.5px; color:#15803d; font-family:'Libre Baskerville',Georgia,serif; }
-        .header h2 { font-size:10pt; font-weight:normal; margin-top:2px; color:#4a4a4a; font-family:'Libre Baskerville',Georgia,serif; }
-
-        .pay-period { width:100%; margin:3px 0; font-size:7pt; display:flex; justify-content:space-between; align-items:center; background-color:#fafafa; }
-        .pp-left,.pp-right { color:#4a4a4a; white-space:nowrap; }
-        .pp-left strong,.pp-right strong { color:#1a1a1a; }
-        .pp-center { flex-grow:1; text-align:center; font-size:7pt; font-weight:bold; color:#1a1a1a; letter-spacing:0.5px; text-transform:uppercase; padding:0 5px; white-space:nowrap; font-family:"Times New Roman",Times,serif; font-style:italic; }
-
-        .section-header { font-size:8pt; font-weight:bold; margin-top:3px; margin-bottom:4px; padding:2px 5px; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; width:70%; }
-        .source-header { font-size:8.5pt; font-weight:bold; margin-top:6px; margin-bottom:2px; padding:3px 6px; color:#15803d; text-transform:uppercase; letter-spacing:0.8px; width:70%; text-align:center; border-bottom:1.5px solid #15803d; }
-
-        .ded-header-row { width:100%; display:flex; align-items:flex-end; }
-        .ded-header-row .dh-label { width:70%; flex-shrink:0; font-size:8pt; font-weight:bold; margin-top:3px; margin-bottom:4px; padding:2px 5px; color:#15803d; text-transform:uppercase; letter-spacing:0.5px; }
-        .ded-header-row .dh-cols { width:30%; flex-shrink:0; display:flex; justify-content:space-between; padding:0 4px 4px 12px; }
-        .dh-col { font-size:7pt; font-weight:600; color:#4a4a4a; }
-        .emolument-row { background-color:#f5f5f5; border:1px solid #1a1a1a; padding:3px 6px; margin:2px 0; display:flex; justify-content:space-between; font-size:8.5pt; font-weight:bold; width:70%; }
-        .emolument-row .label { text-transform:uppercase; color:#1a1a1a; }
-        .emolument-row .amount { text-align:right; min-width:90px; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; }
-        .source-net { background-color:transparent; border-top:1px dashed #4a4a4a; margin-bottom:4px; }
-        .source-row { width:100%; display:flex; align-items:flex-end; margin-top:6px; }
-        .source-row .sr-header { width:70%; flex-shrink:0; font-size:8.5pt; font-weight:bold; padding:3px 6px; color:#15803d; text-transform:uppercase; letter-spacing:0.8px; text-align:center; border-bottom:1.5px solid #15803d; }
-        .source-row .sr-labels { width:30%; flex-shrink:0; display:flex; justify-content:space-between; padding:0 4px 3px 12px; }
-        .sr-lbl { font-size:7pt; font-weight:600; color:#4a4a4a; }
-
-        .employee-info { margin-bottom:6px; padding:2px 6px; background-color:#fafafa; border:1px solid #d0d0d0; width:70%; }
-        .info-row { display:flex; padding:2px 0; font-size:7pt; border-bottom:1px solid #f0f0f0; }
-        .info-row:last-child { border-bottom:none; }
-        .info-label { font-weight:600; min-width:85px; flex-shrink:0; color:#1a1a1a; }
-        .info-value { flex-grow:1; color:#4a4a4a; }
-
-        .items-table { width:70%; border-collapse:collapse; margin-bottom:0; }
-        .items-table tbody tr { border-bottom:1px solid #f0f0f0; }
-        .items-table tbody td { padding:1px 4px; font-size:7pt; vertical-align:middle; color:#4a4a4a; }
-        .items-table tbody td.amount { text-align:right; white-space:nowrap; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; font-size:7.5pt; padding-right:8px; width:90px; }
-
-        .full-row { width:100%; display:flex; align-items:flex-start; }
-        .full-row .left-zone { width:70%; flex-shrink:0; }
-        .full-row .right-zone { width:30%; flex-shrink:0; }
-        .ded-table { width:100%; border-collapse:collapse; margin-bottom:0; }
-        .ded-table tbody tr { border-bottom:1px solid #f0f0f0; }
-        .ded-table col.col-desc { width:auto; }
-        .ded-table col.col-amt { width:90px; }
-        .ded-table td { padding:1px 4px; font-size:7pt; vertical-align:middle; }
-        .ded-table td.ded-desc { color:#4a4a4a; }
-        .ded-table td.ded-amt { text-align:right; white-space:nowrap; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; font-size:7.5pt; padding-right:8px; }
-        .rz-rows { width:100%; }
-        .rz-row { display:flex; justify-content:space-between; align-items:center; min-height:13px; padding:1px 4px 1px 12px; box-sizing:border-box; }
-        .rz-row.rz-has-data { border-bottom:1px solid #f0f0f0; }
-        .rz-row.rz-empty { border-bottom:none; }
-        .rz-lbal { text-align:left; font-family:'Courier New',monospace; font-size:7pt; font-weight:600; color:#1a1a1a; }
-        .rz-osmths { text-align:right; font-family:'Courier New',monospace; font-size:7pt; font-weight:600; color:#7c3aed; }
-
-        .total-row { background-color:#f5f5f5; border-top:1px solid #d0d0d0; border-bottom:1px solid #d0d0d0; padding:2px 6px; display:flex; justify-content:space-between; font-size:8pt; font-weight:600; width:70%; }
-        .total-row .label { text-transform:uppercase; color:#1a1a1a; }
-        .total-row .amount { text-align:right; min-width:90px; font-family:'Courier New',monospace; color:#1a1a1a; font-weight:700; }
-        .net-pay { background-color:#f0f0f0; border:2px solid #1a1a1a; padding:5px 6px; margin:4px 0; display:flex; justify-content:space-between; font-size:9pt; font-weight:bold; width:70%; }
-        .net-pay .label { text-transform:uppercase; letter-spacing:1px; }
-        .net-pay .amount { text-align:right; min-width:80px; font-family:'Courier New',monospace; font-weight:800; }
-
-        .footer { margin-top:3px; padding-top:1px; border-top:2px solid #d0d0d0; text-align:center; font-size:6pt; color:#6a6a6a; }
-        .footer p { margin:1px 0; }
-        .footer p:first-child { font-weight:600; color:#4a4a4a; }
-      `;
-
-    const body = employees.map((emp) => renderEmployee(emp, globals)).join("");
-
-    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>${body}</body></html>`;
-  }
 
   // ── Init ───────────────────────────────────────────────────────────
   loadPayrollClasses();

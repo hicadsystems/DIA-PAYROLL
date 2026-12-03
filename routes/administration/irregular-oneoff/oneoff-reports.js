@@ -192,7 +192,6 @@ router.post("/generate-excel-report", verifyToken, async (req, res) => {
       specificType = null,
       allClasses = false,
       ubaUpload = false,
-      ippis = false,
     } = req.body;
 
     if (!payrollClass && !allClasses) {
@@ -382,7 +381,6 @@ router.post("/generate-excel-report", verifyToken, async (req, res) => {
         workbook,
         reportData,
         classDescription,
-        ippis,
       );
     } else if (reportType === "analysis") {
       await generateAnalysisGroupedExcel(
@@ -682,7 +680,6 @@ async function generateBankGroupedExcel(
   workbook,
   data,
   classDescription,
-  ippis = false,
 ) {
   const groups = {};
 
@@ -783,7 +780,7 @@ async function generateBankGroupedExcel(
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF0B2F6B" }, // darker blue
+        fgColor: { argb: "FF14532D" }, // DIA dark green
       };
 
       cell.alignment = {
@@ -880,7 +877,7 @@ async function generateAnalysisGroupedExcel(workbook, data, classDescription) {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF0B2F6B" }, // darker blue
+        fgColor: { argb: "FF14532D" }, // DIA dark green
       };
 
       cell.alignment = {
@@ -993,7 +990,7 @@ async function generateRemittanceExcel(
       worksheet.getCell("A4").font = {
         bold: true,
         size: 10,
-        color: { argb: "FF0B2F6B" },
+        color: { argb: "FF14532D" },
       };
       worksheet.getCell("A4").alignment = { horizontal: "center" };
     }
@@ -1016,7 +1013,7 @@ async function generateRemittanceExcel(
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF0B2F6B" },
+        fgColor: { argb: "FF14532D" },
       };
       cell.alignment = { horizontal: "center", vertical: "middle" };
     });
@@ -1098,7 +1095,7 @@ async function generateSummaryExcel(workbook, payrollClass, classDescription) {
     cell.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF0B2F6B" }, // darker blue
+      fgColor: { argb: "FF14532D" }, // DIA dark green
     };
 
     cell.alignment = {
@@ -1317,7 +1314,7 @@ function generatePDFHTML(
       }
 
       <style>
-        @page { size: A4 portrait; margin: 10mm; background-color: #f8fbff; }
+        @page { size: A4 portrait; margin: 10mm; background-color: #f7fbf8; }
         body { font-family: ${isProduction ? "'Source Sans 3', Helvetica, Arial" : "Helvetica, Arial"}, sans-serif; font-size: 9pt; margin: 0; padding: 0; }
 
         body::before {
@@ -1341,7 +1338,7 @@ function generatePDFHTML(
         .header { flex-grow: 1; text-align: center; }
         .header h1 {
           font-size: 13pt; font-weight: bold; margin: 0 0 2px 0;
-          letter-spacing: 1.5px; color: #15803d;
+          letter-spacing: 1.5px; color: #166534;
           font-family: ${isProduction ? "'Libre Baskerville', Georgia" : "Georgia"}, serif;
         }
         .header h2 {
@@ -1356,19 +1353,19 @@ function generatePDFHTML(
         .bank-group:first-of-type { page-break-before: avoid; }
         .bank-group.page-break { page-break-before: always; }
         .bank-header {
-          padding: 10px; color: #15803d; font-weight: bold; font-size: 11pt;
+          padding: 10px; color: #166534; font-weight: bold; font-size: 11pt;
           text-align: center; border-bottom: .5px solid #e0e0e0;
           page-break-after: avoid; page-break-before: avoid;
         }
         .type-label {
           padding: 5px 10px; font-size: 9pt; font-weight: bold;
-          color: #0b2f6b; text-align: center;
+          color: #14532d; text-align: center;
           background-color: #f0f4ff; border-bottom: 0.5px solid #c7d4f0;
         }
         table.details { width: 100%; border-collapse: collapse; margin: 10px 0; page-break-before: avoid; }
         table.details th {
-          padding: 7px; color: #15803d; text-align: left; font-size: 8.5pt;
-          font-weight: 600; border-bottom: solid 1px #15803d;
+          padding: 7px; color: #166534; text-align: left; font-size: 8.5pt;
+          font-weight: 600; border-bottom: solid 1px #166534;
           background-color: rgba(30, 64, 175, 0.05);
         }
         table.details td { padding: 5px 6px; border-bottom: 1px solid #e0e0e0; font-size: 8.5pt; }
@@ -1471,7 +1468,7 @@ async function generateSummaryPDFHTML(
       }
 
       <style>
-        @page { size: A4 portrait; margin: 10mm; background-color: #f8fbff; }
+        @page { size: A4 portrait; margin: 10mm; background-color: #f7fbf8; }
         body { font-family: ${isProduction ? "'Source Sans 3', Helvetica, Arial" : "Helvetica, Arial"}, sans-serif; font-size: 9pt; margin: 0; padding: 0; }
 
         body::before {
@@ -1491,7 +1488,7 @@ async function generateSummaryPDFHTML(
         .header { flex-grow: 1; text-align: center; }
         .header h1 {
           font-size: 13pt; font-weight: bold; margin: 0 0 2px 0;
-          letter-spacing: 1.5px; color: #15803d;
+          letter-spacing: 1.5px; color: #166534;
           font-family: ${isProduction ? "'Libre Baskerville', Georgia" : "Georgia"}, serif;
         }
         .header h2 {
@@ -1504,8 +1501,8 @@ async function generateSummaryPDFHTML(
         }
         table.summary { width: 100%; border-collapse: collapse; margin: 20px 0; }
         table.summary th {
-          padding: 10px; color: #15803d; text-align: left; font-size: 9pt;
-          font-weight: 600; border-bottom: solid 2px #15803d;
+          padding: 10px; color: #166534; text-align: left; font-size: 9pt;
+          font-weight: 600; border-bottom: solid 2px #166534;
           background-color: rgba(30, 64, 175, 0.05);
         }
         table.summary td { padding: 8px; border-bottom: 1px solid #e0e0e0; font-size: 9pt; }

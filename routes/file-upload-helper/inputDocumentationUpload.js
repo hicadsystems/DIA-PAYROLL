@@ -341,7 +341,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     mainHeader.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
     mainHeader.border = {
       bottom: { style: "thin", color: { argb: "FF000000" } },
@@ -393,7 +393,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       cell.fill = {
         type: "pattern",
         pattern: "solid",
-        fgColor: { argb: "FF2E5C8A" },
+        fgColor: { argb: "FF15803D" },
       };
       cell.border = {
         top: { style: "thin", color: { argb: "FF000000" } },
@@ -461,7 +461,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     instrHeader.fill = {
       type: "pattern",
       pattern: "solid",
-      fgColor: { argb: "FF1F4E78" },
+      fgColor: { argb: "FF14532D" },
     };
     instructionsSheet.getRow(1).height = 25;
     instructionsSheet.getRow(2).height = 10;

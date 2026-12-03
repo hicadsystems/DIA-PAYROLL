@@ -288,9 +288,9 @@ class RangePaymentController extends BaseReportController {
     // NEW: Add amount range information
     worksheet.mergeCells(row, 1, row, 4);
     worksheet.getCell(row, 1).value = `Amount Range: ₦${exporter.formatMoney(amountRange.min)} to ₦${exporter.formatMoney(amountRange.max)}`;
-    worksheet.getCell(row, 1).font = { size: 10, bold: true, color: { argb: 'FF0066CC' } };
+    worksheet.getCell(row, 1).font = { size: 10, bold: true, color: { argb: 'FF166534' } };
     worksheet.getCell(row, 1).alignment = { horizontal: 'center', vertical: 'middle' };
-    worksheet.getCell(row, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F2FF' } };
+    worksheet.getCell(row, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F5EC' } };
     row++;
     
     row++; // Empty row
@@ -447,9 +447,9 @@ class RangePaymentController extends BaseReportController {
       // NEW: Amount Range Info
       worksheet.mergeCells(row, 1, row, columns.length);
       worksheet.getCell(row, 1).value = `Amount Range: ₦${exporter.formatMoney(amountRange.min)} to ₦${exporter.formatMoney(amountRange.max)}`;
-      worksheet.getCell(row, 1).font = { size: 10, bold: true, color: { argb: 'FF0066CC' } };
+      worksheet.getCell(row, 1).font = { size: 10, bold: true, color: { argb: 'FF166534' } };
       worksheet.getCell(row, 1).alignment = { horizontal: 'center', vertical: 'middle' };
-      worksheet.getCell(row, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE6F2FF' } };
+      worksheet.getCell(row, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE8F5EC' } };
       row++;
 
       // Bank/Branch Header

@@ -114,7 +114,7 @@ class PayrollRegisterController extends BaseReportController {
   // GENERATE — POST /payroll-register/generate
   // ==========================================================================
   async generatePayrollRegister(req, res) {
-    const { empnoFrom, empnoTo, period, printRange, useIppis } = req.body;
+    const { empnoFrom, empnoTo, period, printRange } = req.body;
 
     const username = req.user_fullname || req.user_id;
     const payrollClass = await this.getDatabaseCodeFromRequest(req);
@@ -149,7 +149,6 @@ class PayrollRegisterController extends BaseReportController {
     console.log("payrollClass:", payrollClass);
     console.log("username:    ", username);
     console.log("printRange:  ", printRange);
-    console.log("useIppis:    ", useIppis);
     console.log("===================================");
 
     try {
@@ -161,7 +160,6 @@ class PayrollRegisterController extends BaseReportController {
           payrollClass,
           username,
           printRange: printRange === '1' || printRange === true,
-          useIppis: useIppis || "N",
         });
 
       console.log("Payroll register SP summary:", summary);
@@ -180,7 +178,6 @@ class PayrollRegisterController extends BaseReportController {
         rawRows,
         colRows,
         period,
-        useIppis === "Y",
         className,
       );
 
@@ -207,7 +204,7 @@ class PayrollRegisterController extends BaseReportController {
   // Direct single-step PDF — no JSON round-trip
   // ==========================================================================
   async generatePayrollRegisterPDF(req, res) {
-    const { empnoFrom, empnoTo, period, printRange, useIppis } = req.body;
+    const { empnoFrom, empnoTo, period, printRange } = req.body;
 
     const username = req.user_fullname || req.user_id;
     const payrollClass = await this.getDatabaseCodeFromRequest(req);
@@ -235,7 +232,6 @@ class PayrollRegisterController extends BaseReportController {
           payrollClass,
           username,
           printRange: printRange === '1' || printRange === true,
-          useIppis: useIppis || "N",
         });
 
       if (!rawRows || rawRows.length === 0) {
@@ -250,7 +246,6 @@ class PayrollRegisterController extends BaseReportController {
         rawRows,
         colRows,
         period,
-        useIppis === "Y",
         className,
       );
 
@@ -297,7 +292,6 @@ class PayrollRegisterController extends BaseReportController {
           period: period,
           columns: mappedData.columns, // earningCols + deductionCols passed to template
           summary: summary,
-          useIppis: useIppis === "Y",
         },
       );
 
@@ -325,7 +319,6 @@ class PayrollRegisterController extends BaseReportController {
       empnoTo,
       period,
       printRange,
-      useIppis,
       useCodeHeader,
       reportType,
     } = req.body;
@@ -360,7 +353,6 @@ class PayrollRegisterController extends BaseReportController {
           payrollClass,
           username,
           printRange: printRange === '1' || printRange === true,
-          useIppis: useIppis || "N",
           reportType,
         });
 
@@ -378,7 +370,6 @@ class PayrollRegisterController extends BaseReportController {
         rawRows,
         colRows,
         period,
-        useIppis === "Y",
         className,
       );
       const { employees } = mappedData;
@@ -394,7 +385,6 @@ class PayrollRegisterController extends BaseReportController {
 
       // ── 2. Resolve headers ─────────────────────────────────────────────────
       const useCode = useCodeHeader === "true" || useCodeHeader === true;
-      const isIppis = useIppis === "Y";
       const headersAreDesc = !useCode;
       const mode = (reportType || "both").toLowerCase();
 
@@ -405,12 +395,6 @@ class PayrollRegisterController extends BaseReportController {
           rawRows,
           reportType,
         );
-
-      // ── 3. Color tokens (muted) ────────────────────────────────────────────
-      const GREEN = "F3FBF4"; // muted green  — IPPIS earnings
-      const RED = "FEF5F5"; // muted red    — IPPIS deductions
-      const YELLOW = "FFFEF2"; // muted yellow — IPPIS total
-      const BLUE = "F5F9FF"; // muted blue   — NAVY total
 
       const dynW = headersAreDesc ? 17 : 14;
       const EARN_FMT = "₦#,##0.00";
@@ -423,230 +407,70 @@ class PayrollRegisterController extends BaseReportController {
         { header: "Rank", key: "title", width: 10, align: "left" },
         { header: "Full Name", key: "fullname", width: 28, align: "left" },
 
-        ...(isIppis
+        ...(mode !== "deductions"
           ? [
-              // ── IPPIS mode ─────────────────────────────────────────────────────
-              ...(mode !== "deductions"
-                ? [
-                    // IPPIS Earnings
-                    ...earningHeaders
-                      .filter((c) => c.source === "IPPIS")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `e_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: EARN_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: GREEN,
-                      })),
-                    // IPPIS Deductions
-                    ...deductionHeaders
-                      .filter((c) => c.source === "IPPIS")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `d_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: DED_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: RED,
-                      })),
-                    // IPPIS Total (earnings or both)
-                    {
-                      header: "IPPIS Total",
-                      key: "ippisTotal",
-                      width: 18,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      bgColor: YELLOW,
-                      bold: true,
-                    },
-                  ]
-                : [
-                    // IPPIS Deductions only
-                    ...deductionHeaders
-                      .filter((c) => c.source === "IPPIS")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `d_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: DED_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: RED,
-                      })),
-                    // IPPIS Deductions Total
-                    {
-                      header: "IPPIS Deductions Total",
-                      key: "ippisDedTotal",
-                      width: 20,
-                      align: "right",
-                      numFmt: DED_FMT,
-                      bgColor: RED,
-                      bold: true,
-                    },
-                  ]),
-
-              // ── NAVY group ─────────────────────────────────────────────────────
-              ...(mode !== "deductions"
-                ? [
-                    // NAVY Earnings
-                    ...earningHeaders
-                      .filter((c) => c.source === "NAVY")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `e_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: EARN_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: GREEN,
-                      })),
-                    // NAVY Deductions
-                    ...deductionHeaders
-                      .filter((c) => c.source === "NAVY")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `d_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: DED_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: RED,
-                      })),
-                    // NAVY Total
-                    {
-                      header: "NAVY Total",
-                      key: "navyTotal",
-                      width: 18,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      bgColor: BLUE,
-                      bold: true,
-                    },
-                  ]
-                : [
-                    // NAVY Deductions only
-                    ...deductionHeaders
-                      .filter((c) => c.source === "NAVY")
-                      .map((c) => ({
-                        header: c.label,
-                        key: `d_${c.his_type}`,
-                        width: dynW,
-                        align: "right",
-                        numFmt: DED_FMT,
-                        wrapText: headersAreDesc,
-                        bgColor: RED,
-                      })),
-                    // NAVY Deductions Total
-                    {
-                      header: "NAVY Deductions Total",
-                      key: "navyDedTotal",
-                      width: 20,
-                      align: "right",
-                      numFmt: DED_FMT,
-                      bgColor: RED,
-                      bold: true,
-                    },
-                  ]),
-
-              // Net Pay — only for 'both'
-              ...(mode === "both"
-                ? [
-                    {
-                      header: "Net Pay",
-                      key: "netPay",
-                      width: 18,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      bold: true,
-                    },
-                  ]
-                : []),
+              // Earnings
+              ...earningHeaders.map((c) => ({
+                header: c.label,
+                key: `e_${c.his_type}`,
+                width: dynW,
+                align: "right",
+                numFmt: EARN_FMT,
+                wrapText: headersAreDesc,
+              })),
+              // Total Emolument
+              {
+                header: "Total Emolument",
+                key: "totalEarnings",
+                width: 18,
+                align: "right",
+                numFmt: EARN_FMT,
+                bold: true,
+              },
             ]
-          : [
-              // ── Navy only mode — NO colors ─────────────────────────────────────
-              ...(mode !== "deductions"
-                ? [
-                    // Earnings
-                    ...earningHeaders.map((c) => ({
-                      header: c.label,
-                      key: `e_${c.his_type}`,
-                      width: dynW,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      wrapText: headersAreDesc,
-                    })),
-                    // Total Emolument
-                    {
-                      header: "Total Emolument",
-                      key: "totalEarnings",
-                      width: 18,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      bold: true,
-                    },
-                  ]
-                : []),
+          : []),
 
-              ...(mode !== "earnings"
-                ? [
-                    // Deductions
-                    ...deductionHeaders.map((c) => ({
-                      header: c.label,
-                      key: `d_${c.his_type}`,
-                      width: dynW,
-                      align: "right",
-                      numFmt: DED_FMT,
-                      wrapText: headersAreDesc,
-                    })),
-                    // Total Deduction
-                    {
-                      header: "Total Deduction",
-                      key: "totalDeductions",
-                      width: 18,
-                      align: "right",
-                      numFmt: DED_FMT,
-                      bold: true,
-                    },
-                  ]
-                : []),
+        ...(mode !== "earnings"
+          ? [
+              // Deductions
+              ...deductionHeaders.map((c) => ({
+                header: c.label,
+                key: `d_${c.his_type}`,
+                width: dynW,
+                align: "right",
+                numFmt: DED_FMT,
+                wrapText: headersAreDesc,
+              })),
+              // Total Deduction
+              {
+                header: "Total Deduction",
+                key: "totalDeductions",
+                width: 18,
+                align: "right",
+                numFmt: DED_FMT,
+                bold: true,
+              },
+            ]
+          : []),
 
-              // Net Pay — only for 'both'
-              ...(mode === "both"
-                ? [
-                    {
-                      header: "Net Pay",
-                      key: "netPay",
-                      width: 18,
-                      align: "right",
-                      numFmt: EARN_FMT,
-                      bold: true,
-                    },
-                  ]
-                : []),
-            ]),
+        // Net Pay — only for 'both'
+        ...(mode === "both"
+          ? [
+              {
+                header: "Net Pay",
+                key: "netPay",
+                width: 18,
+                align: "right",
+                numFmt: EARN_FMT,
+                bold: true,
+              },
+            ]
+          : []),
       ];
 
       // ── 5. Map employees to flat row data ──────────────────────────────────
       const dataRows = employees.map((emp, idx) => {
         const amtMap = payrollRegisterSvc.buildAmountMap(emp);
-
-        let ippisEarn = 0,
-          ippisDed = 0,
-          navyEarn = 0,
-          navyDed = 0;
-        if (isIppis) {
-          earningHeaders.forEach((c) => {
-            const v = parseFloat(amtMap[c.his_type]) || 0;
-            c.source === "IPPIS" ? (ippisEarn += v) : (navyEarn += v);
-          });
-          deductionHeaders.forEach((c) => {
-            const v = parseFloat(amtMap[c.his_type]) || 0;
-            c.source === "IPPIS" ? (ippisDed += v) : (navyDed += v);
-          });
-        }
 
         const row = {
           sn: idx + 1,
@@ -655,60 +479,19 @@ class PayrollRegisterController extends BaseReportController {
           fullname: emp.fullname,
         };
 
-        if (isIppis) {
-          if (mode !== "deductions") {
-            earningHeaders
-              .filter((c) => c.source === "IPPIS")
-              .forEach((c) => {
-                row[`e_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            deductionHeaders
-              .filter((c) => c.source === "IPPIS")
-              .forEach((c) => {
-                row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            row.ippisTotal = ippisEarn - ippisDed;
-            earningHeaders
-              .filter((c) => c.source === "NAVY")
-              .forEach((c) => {
-                row[`e_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            deductionHeaders
-              .filter((c) => c.source === "NAVY")
-              .forEach((c) => {
-                row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            row.navyTotal = navyEarn - navyDed;
-          } else {
-            deductionHeaders
-              .filter((c) => c.source === "IPPIS")
-              .forEach((c) => {
-                row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            row.ippisDedTotal = ippisDed;
-            deductionHeaders
-              .filter((c) => c.source === "NAVY")
-              .forEach((c) => {
-                row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-              });
-            row.navyDedTotal = navyDed;
-          }
-          if (mode === "both") row.netPay = parseFloat(emp.totals.netPay) || 0;
-        } else {
-          if (mode !== "deductions") {
-            earningHeaders.forEach((c) => {
-              row[`e_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-            });
-            row.totalEarnings = parseFloat(emp.totals.totalEarnings) || 0;
-          }
-          if (mode !== "earnings") {
-            deductionHeaders.forEach((c) => {
-              row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
-            });
-            row.totalDeductions = parseFloat(emp.totals.totalDeductions) || 0;
-          }
-          if (mode === "both") row.netPay = parseFloat(emp.totals.netPay) || 0;
+        if (mode !== "deductions") {
+          earningHeaders.forEach((c) => {
+            row[`e_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
+          });
+          row.totalEarnings = parseFloat(emp.totals.totalEarnings) || 0;
         }
+        if (mode !== "earnings") {
+          deductionHeaders.forEach((c) => {
+            row[`d_${c.his_type}`] = parseFloat(amtMap[c.his_type]) || 0;
+          });
+          row.totalDeductions = parseFloat(emp.totals.totalDeductions) || 0;
+        }
+        if (mode === "both") row.netPay = parseFloat(emp.totals.netPay) || 0;
 
         return row;
       });
@@ -722,32 +505,6 @@ class PayrollRegisterController extends BaseReportController {
       const subtitle = metaParts.join("   |   ").toUpperCase();
 
       // ── 7. Grand totals ────────────────────────────────────────────────────
-      let ippisTotalSum = 0,
-        navyTotalSum = 0,
-        ippisDedSum = 0,
-        navyDedSum = 0;
-      if (isIppis) {
-        employees.forEach((emp) => {
-          let iE = 0,
-            iD = 0,
-            nE = 0,
-            nD = 0;
-          const amtMap = payrollRegisterSvc.buildAmountMap(emp);
-          earningHeaders.forEach((c) => {
-            const v = parseFloat(amtMap[c.his_type]) || 0;
-            c.source === "IPPIS" ? (iE += v) : (nE += v);
-          });
-          deductionHeaders.forEach((c) => {
-            const v = parseFloat(amtMap[c.his_type]) || 0;
-            c.source === "IPPIS" ? (iD += v) : (nD += v);
-          });
-          ippisTotalSum += iE - iD;
-          navyTotalSum += nE - nD;
-          ippisDedSum += iD;
-          navyDedSum += nD;
-        });
-      }
-
       const totalsValues = {};
       columns.forEach((col, idx) => {
         const colNum = idx + 1;
@@ -766,10 +523,6 @@ class PayrollRegisterController extends BaseReportController {
             (s, e) => s + (parseFloat(e.totals.netPay) || 0),
             0,
           );
-        if (col.key === "ippisTotal") totalsValues[colNum] = ippisTotalSum;
-        if (col.key === "navyTotal") totalsValues[colNum] = navyTotalSum;
-        if (col.key === "ippisDedTotal") totalsValues[colNum] = ippisDedSum;
-        if (col.key === "navyDedTotal") totalsValues[colNum] = navyDedSum;
         if (col.key.startsWith("e_")) {
           const his_type = col.key.replace("e_", "");
           totalsValues[colNum] = employees.reduce((s, emp) => {

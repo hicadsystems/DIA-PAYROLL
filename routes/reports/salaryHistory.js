@@ -11,7 +11,7 @@ const historicalReportMiddleware = require('../../middware/historicalReportsmidd
 const controller = new SalaryHistoryController(null);
 
 // ============================================
-// POST /generate - Generate consolidated payslips
+// POST /generate - Generate salary history
 // ============================================
 router.post('/generate', verifyToken, historicalReportMiddleware, (req, res) => {
   controller.generateSalaryHistory(req, res);
