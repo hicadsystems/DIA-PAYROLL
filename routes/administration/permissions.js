@@ -86,39 +86,28 @@ router.get("/my-menus", verifyToken, async (req, res) => {
 // Save role permissions (bulk update)
 router.post("/role-permissions/:roleId", verifyToken, async (req, res) => {
   const { roleId } = req.params;
-  const { menuItemIds } = req.body; // Array of menu item IDs
-  
+  const { menuItemIds } = req.body;
+
   if (!Array.isArray(menuItemIds)) {
     return res.status(400).json({ error: "menuItemIds must be an array" });
   }
-  
-  const connection = await pool.getConnection();
-  
+
   try {
-    await connection.beginTransaction();
-    
-    // Delete existing permissions for this role
-    await connection.query(`
-      DELETE FROM role_menu_permissions WHERE role_id = ?
-    `, [roleId]);
-    
-    // Insert new permissions
+    await pool.query("DELETE FROM role_menu_permissions WHERE role_id = ?", [roleId]);
+
     if (menuItemIds.length > 0) {
-      const values = menuItemIds.map(menuId => [roleId, menuId]);
-      await connection.query(`
-        INSERT INTO role_menu_permissions (role_id, menu_item_id) VALUES ?
-      `, [values]);
+      for (const menuId of menuItemIds) {
+        await pool.query(
+          "INSERT INTO role_menu_permissions (role_id, menu_item_id) VALUES (?, ?)",
+          [roleId, menuId]
+        );
+      }
     }
-    
-    await connection.commit();
+
     res.json({ message: "Permissions updated successfully" });
-    
   } catch (err) {
-    await connection.rollback();
     console.error("❌ Failed to save role permissions:", err.message);
     res.status(500).json({ error: "Failed to save role permissions" });
-  } finally {
-    connection.release();
   }
 });
 
@@ -251,9 +240,8 @@ INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) V
 -- Utilities submenu
 INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) VALUES
 ('emolument-form-processing', 'Emolument Form Processing', @utilities_id, 1, 'item'),
-('ippis-payments', 'Pull IPPIS Payments', @utilities_id, 2, 'item'),
-('database-backup', 'Database Backup', @utilities_id, 3, 'item'),
-('database-restore', 'Database Restore', @utilities_id, 4, 'item');
+('database-backup', 'Database Backup', @utilities_id, 2, 'item'),
+('database-restore', 'Database Restore', @utilities_id, 3, 'item');
 
 -- Reports submenu
 INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) VALUES
@@ -271,7 +259,8 @@ INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) V
 ('control-sheet', 'Control Sheet/Journal', @reports_id, 12, 'item'),
 ('salary-reconciliation', 'Salary Reconciliation', @reports_id, 13, 'item'),
 ('salary-history', 'Salary History', @reports_id, 14, 'item'),
-('personnel-reports', 'Personnel Reports', @reports_id, 15, 'item');
+('personnel-reports', 'Personnel Reports', @reports_id, 15, 'item'),
+('enquiry', 'Enquiry', @reports_id, 16, 'item');
 
 -- Audit Trail submenu
 INSERT INTO menu_items (menu_key, menu_name, parent_id, menu_order, menu_type) VALUES
@@ -288,5 +277,3 @@ SELECT 5, id FROM menu_items WHERE id NOT IN (
   SELECT menu_item_id FROM role_menu_permissions WHERE role_id = 5
 );
 */
-
-

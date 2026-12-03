@@ -196,6 +196,7 @@
 
 
 <script>
+  const auth = window.authService;
 (function () {
   const btn = document.getElementById("savePayrollBtn");
   const processModal = document.getElementById("processModal");
@@ -323,7 +324,7 @@
     while (!completed) {
       try {
         const token = localStorage.getItem('token');
-        const res = await fetch(`/logs/${logId}`, {   
+        const res = await auth.fetchWithAuth(`/logs/${logId}`, {   
           method: "GET",
           headers: {
             "Authorization": `Bearer ${token}` 
@@ -386,7 +387,7 @@
   async function loadPayrollStatus() {
     try {
       const token = localStorage.getItem('token') || 'demo-token';
-      const res = await fetch("/status-payroll", {   
+      const res = await auth.fetchWithAuth("/status-payroll", {   
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -444,7 +445,7 @@
 
     try {
       const token = localStorage.getItem('token') || 'demo-token';
-      const res = await fetch("/savepayroll", {
+      const res = await auth.fetchWithAuth("/savepayroll", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -513,6 +514,3 @@
   loadPayrollStatus();
 })();
 </script>
-
-
-

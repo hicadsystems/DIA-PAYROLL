@@ -83,9 +83,7 @@ router.get("/bank-report-all", verifyToken, async (req, res) => {
     res.json({
       success: true,
       data: rows,
-      pagination: {
-        totalRecords: totalRecords,
-      },
+      totalRecords: totalRecords,
     });
   } catch (err) {
     console.error("❌ Error fetching banks:", err);
@@ -212,6 +210,3 @@ router.delete("/:bankcode/:branchcode", verifyToken, async (req, res) => {
 });
 
 module.exports = router;
-
-
-

@@ -12,17 +12,17 @@
     100% { width: 100%; left: 0; transform: translateY(-50%); }
   }
   .animate-grow-up {
-    animation: grow-up 0.6s ease-out forwards;
+    animation: grow-up 0.6s ease-in-out infinite alternate;
     position: absolute;
     bottom: 0;
   }
   .animate-grow-down {
-    animation: grow-down 0.6s ease-out forwards;
+    animation: grow-down 0.6s ease-in-out infinite alternate;
     position: absolute;
     top: 0;
   }
   .animate-expand {
-    animation: expand 0.6s ease-out forwards;
+    animation: expand 0.6s ease-in-out infinite alternate;
   }
 </style>
 
@@ -112,6 +112,7 @@
 </div>
 
 <script>
+  const auth = window.authService;
   const toggleRoleFormBtn = document.getElementById("toggleRoleFormBtn");
   const roleFormWrap = document.getElementById("roleFormWrap");
   const cancelRoleBtn = document.getElementById("cancelRoleBtn");
@@ -136,7 +137,7 @@
     try {
       const token = localStorage.getItem('token');
 
-      const res = await fetch("/roles", {
+      const res = await auth.fetchWithAuth("/roles", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -189,7 +190,7 @@
       const token = localStorage.getItem('token');
       const isEditing = editingRoleId !== null;
 
-      const response = await fetch(isEditing ? `/roles/${editingRoleId}` : "/roles", {
+      const response = await auth.fetchWithAuth(isEditing ? `/roles/${editingRoleId}` : "/roles", {
         method: isEditing ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -221,7 +222,7 @@
     try {
       const token = localStorage.getItem('token');
 
-      const response = await fetch(`/roles/${deleteRoleId}`, {
+      const response = await auth.fetchWithAuth(`/roles/${deleteRoleId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -340,6 +341,3 @@
     }, 1800);
   }
 </script>
-
-
-

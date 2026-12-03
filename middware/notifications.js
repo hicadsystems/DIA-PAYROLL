@@ -9,6 +9,8 @@ if (!fs.existsSync(NOTIFICATIONS_DIR)) {
   fs.mkdirSync(NOTIFICATIONS_DIR, { recursive: true });
 }
 
+const sanitizeUserId = (userId) => userId.replace(/\//g, 'SL');
+
 // Middleware to auto-capture notifications from responses
 function notificationMiddleware(req, res, next) {
   // Store original json method
@@ -22,7 +24,7 @@ function notificationMiddleware(req, res, next) {
       
       // Check if response has a 'message' field
       if (data && data.message && req.user_id && req.current_class) {
-        const userId = req.user_id;
+        const userId = sanitizeUserId(req.user_id);
         const dbName = req.current_class;
         const message = data.message;
         const url = req.originalUrl || req.url;
@@ -107,5 +109,3 @@ module.exports = {
   notificationMiddleware,
   NOTIFICATIONS_DIR
 };
-
-

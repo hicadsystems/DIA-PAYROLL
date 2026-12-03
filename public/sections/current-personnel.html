@@ -1,3 +1,59 @@
+<style>
+  @keyframes grow-up {
+    0% {
+      height: 0;
+      bottom: 0;
+    }
+
+    100% {
+      height: 100%;
+      bottom: 0;
+    }
+  }
+
+  @keyframes grow-down {
+    0% {
+      height: 0;
+      top: 0;
+    }
+
+    100% {
+      height: 100%;
+      top: 0;
+    }
+  }
+
+  @keyframes expand {
+    0% {
+      width: 0;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    100% {
+      width: 100%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+  }
+
+  .animate-grow-up {
+    animation: grow-up 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    bottom: 0;
+  }
+
+  .animate-grow-down {
+    animation: grow-down 0.6s ease-in-out infinite alternate;
+    position: absolute;
+    top: 0;
+  }
+
+  .animate-expand {
+    animation: expand 0.6s ease-in-out infinite alternate;
+  }
+</style>
+
 <div id="current-personnel-section" data-personnel-type="current" class="p-6">
   <div class="flex flex-wrap gap-2 justify-between items-center mb-6">
     <div>
@@ -5,29 +61,29 @@
     </div>
 
     <div class="flex flex-wrap gap-2">
-        <button onclick="window.navigation.navigateToSection('add-personnel', 'Add New Personnel')" 
+      <button onclick="window.navigation.navigateToSection('add-personnel', 'Add New Personnel')"
         class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
         Add New Personnel
-        </button>
+      </button>
 
-        <button onclick="window.navigation.navigateToSection('old-personnel', 'Old Personnel')" 
+      <button onclick="window.navigation.navigateToSection('old-personnel', 'Old Personnel')"
         class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
         View Old Personnel
-        </button>
+      </button>
     </div>
   </div>
 
   <!-- Search and Filter -->
   <div class="mb-6 flex flex-wrap justify-between">
     <div class="flex-1">
-      <input type="text" id="current-personnel-search" placeholder="Search by name or Service No..." 
-        class="w-2/3 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+      <input type="text" id="current-personnel-search" placeholder="Search by name or Service No..."
+        class="w-2/3 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500">
     </div>
     <div class="flex flex-end gap-2">
-      <button onclick="window.navigation.navigateToSection('personnel-reports', 'Current Personnel Reports')" 
+      <button onclick="window.navigation.navigateToSection('personnel-reports', 'Current Personnel Reports')"
         class="px-4 py-2 bg-yellow-600 text-white rounded-md hover:bg-yellow-700">
         <i class="fas fa-file-alt mr-2"></i>Generate Report
-      </button>     
+      </button>
       <select id="rank-filter" class="px-3 py-2 border border-gray-300 rounded-md">
         <option value="">All Ranks</option>
       </select>
@@ -55,7 +111,8 @@
   <!-- Pagination -->
   <div class="mt-6 flex justify-between items-center">
     <div class="text-sm text-gray-600">
-      Showing <span id="showing-start">1</span>-<span id="showing-end">10</span> of <span id="total-records">0</span> records
+      Showing <span id="showing-start">1</span>-<span id="showing-end">10</span> of <span id="total-records">0</span>
+      records
     </div>
     <div class="flex gap-2">
       <button id="prev-page" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">Previous</button>
@@ -72,19 +129,23 @@
       <h3 class="text-lg font-semibold mb-4 text-gray-800">Confirm Delete</h3>
       <p class="text-gray-600 mb-6">Are you sure you want to delete this Personnel?</p>
       <div class="flex justify-end space-x-3">
-        <button onclick="window.personnelManager.closeDeleteEmployee()" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancel</button>
-        <button id="confirmDeleteEmployeeBtn" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
+        <button onclick="window.personnelManager.closeDeleteEmployee()"
+          class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Cancel</button>
+        <button id="confirmDeleteEmployeeBtn"
+          class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- Employee Filtered Out Modal -->
-  <div id="employeeFilteredModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+  <div id="employeeFilteredModal"
+    class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
     <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
       <div class="p-6">
-        <div class="flex items-center justify-center w-12 h-12 mx-auto bg-blue-100 rounded-full mb-4">
-          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        <div class="flex items-center justify-center w-12 h-12 mx-auto bg-green-100 rounded-full mb-4">
+          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
           </svg>
         </div>
         <h3 class="text-lg font-semibold text-center text-gray-900 mb-2">Employee Added Successfully!</h3>
@@ -95,10 +156,12 @@
           This employee doesn't match your current filters and won't appear in the list.
         </p>
         <div class="flex gap-3">
-          <button id="closeFilteredModal" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+          <button id="closeFilteredModal"
+            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
             Stay Here
           </button>
-          <button id="clearFiltersAndNavigate" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button id="clearFiltersAndNavigate"
+            class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
             Clear Filters & View
           </button>
         </div>
@@ -109,7 +172,13 @@
   <!-- Success Popup -->
   <div id="actionPopup" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
     <div class="bg-white p-6 rounded-2xl shadow-xl text-center w-64">
-      <div id="popupIcon" class="mx-auto h-12 w-12 rounded-full border-4 border-green-500 border-t-transparent animate-spin"></div>
+      <div id="popupIcon" class="relative w-10 h-10 mx-auto mb-4">
+        <div class="absolute left-1 w-[6px] bg-green-600 rounded animate-grow-up"></div>
+        <div class="absolute right-1 w-[6px] bg-green-600 rounded animate-grow-down [animation-delay:0.3s]"></div>
+        <div
+          class="absolute top-1/2 left-1 h-[6px] bg-green-600 rounded animate-expand [animation-delay:0.6s] -translate-y-1/2">
+        </div>
+      </div>
       <p id="popupText" class="mt-4 text-lg font-semibold text-gray-700">Processing...</p>
     </div>
   </div>
@@ -117,363 +186,290 @@
 
 
 <script>
-// Current Personnel Management Script
-const API_BASE = '/personnel';
-const API_HEADERS = {
-  'Content-Type': 'application/json',
-  'Authorization': `Bearer ${localStorage.getItem('token')}`
-};
+  // Current Personnel Management Script
+  const auth = window.authService;
+  const API_BASE = '/personnel';
+  const API_HEADERS = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${localStorage.getItem('token')}`
+  };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// SESSION-AWARE STATE HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────────────────────
+  // SESSION-AWARE STATE HELPERS
+  // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * Resolve the active session/database identifier.
- *
- * The session key is:  userId + ":" + currentDatabase
- * This means switching class (database) always produces a new key even if
- * the same user is logged in — which is exactly what we need.
- *
- * Where to look:
- *   currentDatabase   — written by YOUR app on class/db switch (add this if missing)
- *   currentSessionId  — explicit override if set
- *   user_id           — fallback (same user, different db won't separate without currentDatabase)
- *
- * If currentDatabase is null it means your app isn't writing it yet — check the
- * "HOW TO FIX YOUR APP" note in the console on first load.
- */
-function getCurrentSessionId() {
-  const userId   = localStorage.getItem('user_id')          || 'anon';
-  // Your app stores the active class/database under the key "current_class" (underscore).
-  // We also check "currentDatabase" as a fallback in case it gets normalised later.
-  const dbName   = localStorage.getItem('current_class')    ||
-                   localStorage.getItem('currentDatabase')  || null;
-  const explicit = localStorage.getItem('currentSessionId') || null;
+  function getCurrentSessionId() {
+    const userId = localStorage.getItem('user_id') || 'anon';
+    const dbName = localStorage.getItem('current_class') ||
+      localStorage.getItem('currentDatabase') || null;
+    const explicit = localStorage.getItem('currentSessionId') || null;
 
-  const candidates = [
-    { key: 'current_class',    value: localStorage.getItem('current_class')   },
-    { key: 'currentDatabase',  value: localStorage.getItem('currentDatabase') },
-    { key: 'currentSessionId', value: explicit },
-    { key: 'user_id',          value: localStorage.getItem('user_id') },
-  ];
+    const candidates = [
+      { key: 'current_class', value: localStorage.getItem('current_class') },
+      { key: 'currentDatabase', value: localStorage.getItem('currentDatabase') },
+      { key: 'currentSessionId', value: explicit },
+      { key: 'user_id', value: localStorage.getItem('user_id') },
+    ];
 
-  console.log('[SESSION] Resolving session id — localStorage candidates:',
-    candidates.map(c => `${c.key}=${JSON.stringify(c.value)}`).join(', '));
+    console.log('[SESSION] Resolving session id — localStorage candidates:',
+      candidates.map(c => `${c.key}=${JSON.stringify(c.value)}`).join(', '));
 
-  // Prefer explicit override
-  if (explicit) {
-    console.log('[SESSION] Resolved session id → (explicit override)', explicit);
-    return explicit;
-  }
-
-  // Best case: user + database — survives class switches
-  if (dbName) {
-    const sid = `${userId}:${dbName}`;
-    console.log('[SESSION] Resolved session id → (user:db)', sid);
-    return sid;
-  }
-
-  // Fallback: user only
-  console.warn('[SESSION] ⚠️  current_class and currentDatabase are both null — ' +
-    'session id is user-only ("' + userId + '"). Class switches will NOT clear personnel state.');
-  return userId;
-}
-
-/**
- * Build the namespaced localStorage key for a given base name.
- * Format:  <baseKey>__sid_<sessionId>
- */
-function buildStateKey(baseKey) {
-  const sid = getCurrentSessionId();
-  const key = `${baseKey}__sid_${sid}`;
-  console.log(`[SESSION] buildStateKey("${baseKey}") → "${key}"`);
-  return key;
-}
-
-/**
- * Persist a state object, stamped with the current sessionId + timestamp.
- * Also removes any legacy key (no sid suffix) to prevent confusion.
- */
-function savePersonnelState(baseKey, state) {
-  const sid = getCurrentSessionId();
-  const key = `${baseKey}__sid_${sid}`;
-  const stamped = { ...state, sessionId: sid, timestamp: Date.now() };
-
-  try {
-    localStorage.setItem(key, JSON.stringify(stamped));
-    localStorage.removeItem(baseKey); // remove unsuffixed legacy key
-    console.log(`[SESSION] savePersonnelState("${baseKey}") saved under key "${key}"`,
-      { sessionId: sid, page: stamped.page, records: stamped.data?.length ?? '—' });
-  } catch (e) {
-    console.error(`[SESSION] savePersonnelState failed for key "${key}":`, e);
-  }
-}
-
-/**
- * Load a state object. Returns null (with a reason log) if:
- *   - key not found
- *   - JSON parse error
- *   - older than maxAgeMs (default 1h)
- *   - sessionId in payload does not match current session
- */
-function loadPersonnelState(baseKey, maxAgeMs = 60 * 60 * 1000) {
-  const sid = getCurrentSessionId();
-  const key = `${baseKey}__sid_${sid}`;
-
-  console.log(`[SESSION] loadPersonnelState("${baseKey}") — looking for key "${key}"`);
-
-  // Warn about stale keys from other sessions
-  Object.keys(localStorage)
-    .filter(k => k.startsWith(baseKey + '__sid_') && k !== key)
-    .forEach(staleKey => {
-      console.warn(`[SESSION]   ⚠️  Stale key found (different session): "${staleKey}"`);
-    });
-
-  const raw = localStorage.getItem(key);
-  if (!raw) {
-    console.log(`[SESSION]   → Not found (key "${key}" missing)`);
-    return null;
-  }
-
-  try {
-    const state = JSON.parse(raw);
-    const ageMs = Date.now() - (state.timestamp || 0);
-    const ageSec = Math.round(ageMs / 1000);
-    console.log(`[SESSION]   → Found. Age: ${ageSec}s, storedSid: "${state.sessionId}", currentSid: "${sid}"`);
-
-    if (ageMs > maxAgeMs) {
-      console.warn(`[SESSION]   → EXPIRED (${ageSec}s > ${maxAgeMs / 1000}s) — discarding`);
-      localStorage.removeItem(key);
-      return null;
+    if (explicit) {
+      console.log('[SESSION] Resolved session id → (explicit override)', explicit);
+      return explicit;
     }
 
-    if (state.sessionId && state.sessionId !== sid) {
-      console.warn(`[SESSION]   → SESSION MISMATCH: stored="${state.sessionId}" current="${sid}" — discarding`);
-      localStorage.removeItem(key);
-      return null;
+    if (dbName) {
+      const sid = `${userId}:${dbName}`;
+      console.log('[SESSION] Resolved session id → (user:db)', sid);
+      return sid;
     }
 
-    console.log(`[SESSION]   → Valid ✓ (page=${state.page}, records=${state.data?.length ?? '—'})`);
-    return state;
-
-  } catch (e) {
-    console.error(`[SESSION]   → Parse error — discarding "${key}":`, e);
-    localStorage.removeItem(key);
-    return null;
-  }
-}
-
-/**
- * Remove the session-namespaced key for baseKey, plus any legacy unsuffixed key.
- */
-function clearPersonnelState(baseKey) {
-  const sid = getCurrentSessionId();
-  const key = `${baseKey}__sid_${sid}`;
-  localStorage.removeItem(key);
-  localStorage.removeItem(baseKey);
-  console.log(`[SESSION] clearPersonnelState("${baseKey}") — removed "${key}"`);
-}
-
-/**
- * Wipe ALL personnel state keys regardless of session.
- * Called by syncReset() and on explicit session-change detection.
- */
-function clearAllPersonnelState() {
-  const prefixes = ['personnel_pagination_current', 'personnel_filter_current'];
-  let removed = 0;
-  Object.keys(localStorage)
-    .filter(k => prefixes.some(p => k === p || k.startsWith(p + '__sid_')))
-    .forEach(k => { localStorage.removeItem(k); removed++; });
-  console.log(`[SESSION] clearAllPersonnelState() — removed ${removed} key(s)`);
-}
-
-/**
- * Call this from YOUR app whenever the active database/class changes.
- *
- * Example — in your class-switch handler:
- *   setCurrentDatabase(newDb.currentClass);   // e.g. "hicaddata2"
- *
- * This writes currentDatabase to localStorage, clears all stale personnel
- * snapshots, and resets the personnelManager if it exists so the next
- * navigation loads fresh data for the new class.
- */
-function setCurrentDatabase(dbName) {
-  const prevDb    = localStorage.getItem('currentDatabase');
-  const prevClass = localStorage.getItem('current_class');
-  const prev = prevDb || prevClass;
-
-  if (prev === dbName) {
-    console.log(`[SESSION] setCurrentDatabase("${dbName}") — unchanged, no wipe needed`);
-    return;
+    console.warn('[SESSION] ⚠️  current_class and currentDatabase are both null — ' +
+      'session id is user-only ("' + userId + '"). Class switches will NOT clear personnel state.');
+    return userId;
   }
 
-  console.warn(`[SESSION] setCurrentDatabase: "${prev}" → "${dbName}" — wiping all personnel state`);
-  // Write to both keys so lookups succeed regardless of which one the app uses
-  localStorage.setItem('currentDatabase', dbName);
-  localStorage.setItem('current_class', dbName);
-  localStorage.removeItem('personnel_last_known_session');
-  clearAllPersonnelState();
-
-  // Force the manager to reload fresh data on next navigation
-  if (window.personnelManager) {
-    console.log('[SESSION] Resetting personnelManager state for new database');
-    window.personnelManager.forceNextLoad = true;
-    window.personnelManager.personnel = [];
-    window.personnelManager.filteredPersonnel = [];
-    window.personnelManager.currentPage = 1;
-    window.personnelManager.paginationInfo = {};
-    window.personnelManager.lastFilterParams = null;
-  }
-}
-
-// ── Auto-hook: listen for your app's class-switch postMessage / custom event ──
-//
-// Your app fires a MessageEvent with data like:
-//   { user, primaryClass, currentClass, displayClass }
-// (seen in console: "on class switch {currentClass: 'hicaddata', ...}")
-//
-// We listen for it here and call setCurrentDatabase automatically so you
-// don't have to change any other file.
-(function installClassSwitchListener() {
-  // 1. postMessage from same origin (your current setup)
-  window.addEventListener('message', (event) => {
-    const d = event.data;
-    if (!d || typeof d !== 'object') return;
-
-    // Your app sends: { user, primaryClass, currentClass, displayClass }
-    // currentClass holds the database name e.g. "hicaddata2"
-    if (d.currentClass && d.displayClass !== undefined) {
-      console.log('[SESSION] 📡 Class-switch postMessage received:', d);
-      setCurrentDatabase(d.currentClass);
-    }
-  });
-
-  // 2. Custom DOM event — in case your app dispatches one
-  //    e.g. document.dispatchEvent(new CustomEvent('classSwitch', { detail: { currentClass: 'hicaddata2' } }))
-  document.addEventListener('classSwitch', (event) => {
-    const db = event.detail?.currentClass || event.detail?.database;
-    if (db) {
-      console.log('[SESSION] 📡 classSwitch DOM event received:', event.detail);
-      setCurrentDatabase(db);
-    }
-  });
-
-  console.log('[SESSION] Class-switch listeners installed (postMessage + DOM event)');
-})();
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-class PersonnelManager {
-  constructor() {
-    this.currentPage = 1;
-    this.recordsPerPage = 10;
-    this.personnel = [];
-    this.filteredPersonnel = [];
-    this.currentViewId = null;
-    this.personnelType = 'current';
-    this.currentView = 'current';
-    this.lookupMaps = {};
-    this.lookupsLoaded = false;
-    this.isInitializing = false;
-    this.paginationInfo = {};
-    this.eventListenersAttached = false;
-    this.lastFilterParams = null;
-    this.forceNextLoad = false;
-    this.activeFilterController = null;
+  function buildStateKey(baseKey) {
+    const sid = getCurrentSessionId();
+    const key = `${baseKey}__sid_${sid}`;
+    console.log(`[SESSION] buildStateKey("${baseKey}") → "${key}"`);
+    return key;
   }
 
-  async init() {
-    if (this.isInitializing) return;
-    this.isInitializing = true;
+  function savePersonnelState(baseKey, state) {
+    const sid = getCurrentSessionId();
+    const key = `${baseKey}__sid_${sid}`;
+    const stamped = { ...state, sessionId: sid, timestamp: Date.now() };
 
     try {
-      await this.loadLookupData();
-      this.lookupsLoaded = true;
-      await this.loadAllDropdowns();
-      this.setupEventListeners();
-      this.setupSearchDebounce();
-      this.setupFilterListeners();
-      this.injectSyncButton();         // ← NEW
-    } finally {
-      this.isInitializing = false;
+      localStorage.setItem(key, JSON.stringify(stamped));
+      localStorage.removeItem(baseKey);
+      console.log(`[SESSION] savePersonnelState("${baseKey}") saved under key "${key}"`,
+        { sessionId: sid, page: stamped.page, records: stamped.data?.length ?? '—' });
+    } catch (e) {
+      console.error(`[SESSION] savePersonnelState failed for key "${key}":`, e);
     }
   }
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // SYNC BUTTON — sits inside the search input (right edge), visually part of it
-  // ───────────────────────────────────────────────────────────────────────────
-  injectSyncButton() {
-    const searchInput = document.getElementById('current-personnel-search');
-    if (!searchInput) return;
-    if (document.getElementById('sync-personnel-btn')) return;
+  function loadPersonnelState(baseKey, maxAgeMs = 60 * 60 * 1000) {
+    const sid = getCurrentSessionId();
+    const key = `${baseKey}__sid_${sid}`;
 
-    // Wrap the input in a relative container so we can absolutely-position
-    // the icon button inside it (visually inside the input field).
-    const inputParent = searchInput.parentNode;
+    console.log(`[SESSION] loadPersonnelState("${baseKey}") — looking for key "${key}"`);
 
-    // Avoid double-wrapping if already done
-    if (!inputParent.querySelector('.sync-input-wrap')) {
-      const wrap = document.createElement('div');
-      wrap.className = 'sync-input-wrap';
-      wrap.style.cssText = 'position: relative; display: inline-flex; width: 66.666%;';
-      inputParent.insertBefore(wrap, searchInput);
-      wrap.appendChild(searchInput);
+    Object.keys(localStorage)
+      .filter(k => k.startsWith(baseKey + '__sid_') && k !== key)
+      .forEach(staleKey => {
+        console.warn(`[SESSION]   ⚠️  Stale key found (different session): "${staleKey}"`);
+      });
 
-      // Make input fill the wrapper and leave room for icon on the right
-      searchInput.style.width = '100%';
-      searchInput.style.paddingRight = '2.2rem';
-      searchInput.style.boxSizing = 'border-box';
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      console.log(`[SESSION]   → Not found (key "${key}" missing)`);
+      return null;
     }
 
-    const wrap = inputParent.querySelector('.sync-input-wrap');
+    try {
+      const state = JSON.parse(raw);
+      const ageMs = Date.now() - (state.timestamp || 0);
+      const ageSec = Math.round(ageMs / 1000);
+      console.log(`[SESSION]   → Found. Age: ${ageSec}s, storedSid: "${state.sessionId}", currentSid: "${sid}"`);
 
-    const btn = document.createElement('button');
-    btn.id = 'sync-personnel-btn';
-    btn.type = 'button';
-    btn.title = 'Sync / Reset to page 1';
-    btn.style.cssText = [
-      'position: absolute',
-      'right: 8px',
-      'top: 50%',
-      'transform: translateY(-50%)',
-      'background: none',
-      'border: none',
-      'cursor: pointer',
-      'color: #9ca3af',
-      'display: flex',
-      'align-items: center',
-      'justify-content: center',
-      'padding: 2px',
-      'border-radius: 3px',
-      'transition: color 0.15s, background 0.15s',
-      'z-index: 2',
-      'line-height: 0',
-    ].join(';');
-    btn.innerHTML = `
+      if (ageMs > maxAgeMs) {
+        console.warn(`[SESSION]   → EXPIRED (${ageSec}s > ${maxAgeMs / 1000}s) — discarding`);
+        localStorage.removeItem(key);
+        return null;
+      }
+
+      if (state.sessionId && state.sessionId !== sid) {
+        console.warn(`[SESSION]   → SESSION MISMATCH: stored="${state.sessionId}" current="${sid}" — discarding`);
+        localStorage.removeItem(key);
+        return null;
+      }
+
+      console.log(`[SESSION]   → Valid ✓ (page=${state.page}, records=${state.data?.length ?? '—'})`);
+      return state;
+
+    } catch (e) {
+      console.error(`[SESSION]   → Parse error — discarding "${key}":`, e);
+      localStorage.removeItem(key);
+      return null;
+    }
+  }
+
+  function clearPersonnelState(baseKey) {
+    const sid = getCurrentSessionId();
+    const key = `${baseKey}__sid_${sid}`;
+    localStorage.removeItem(key);
+    localStorage.removeItem(baseKey);
+    console.log(`[SESSION] clearPersonnelState("${baseKey}") — removed "${key}"`);
+  }
+
+  function clearAllPersonnelState() {
+    const prefixes = ['personnel_pagination_current', 'personnel_filter_current'];
+    let removed = 0;
+    Object.keys(localStorage)
+      .filter(k => prefixes.some(p => k === p || k.startsWith(p + '__sid_')))
+      .forEach(k => { localStorage.removeItem(k); removed++; });
+    console.log(`[SESSION] clearAllPersonnelState() — removed ${removed} key(s)`);
+  }
+
+  function setCurrentDatabase(dbName) {
+    const prevDb = localStorage.getItem('currentDatabase');
+    const prevClass = localStorage.getItem('current_class');
+    const prev = prevDb || prevClass;
+
+    if (prev === dbName) {
+      console.log(`[SESSION] setCurrentDatabase("${dbName}") — unchanged, no wipe needed`);
+      return;
+    }
+
+    console.warn(`[SESSION] setCurrentDatabase: "${prev}" → "${dbName}" — wiping all personnel state`);
+    localStorage.setItem('currentDatabase', dbName);
+    localStorage.setItem('current_class', dbName);
+    localStorage.removeItem('personnel_last_known_session');
+    clearAllPersonnelState();
+
+    if (window.personnelManager) {
+      console.log('[SESSION] Resetting personnelManager state for new database');
+      window.personnelManager.forceNextLoad = true;
+      window.personnelManager.personnel = [];
+      window.personnelManager.filteredPersonnel = [];
+      window.personnelManager.currentPage = 1;
+      window.personnelManager.paginationInfo = {};
+      window.personnelManager.lastFilterParams = null;
+    }
+  }
+
+  (function installClassSwitchListener() {
+    window.addEventListener('message', (event) => {
+      const d = event.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.currentClass && d.displayClass !== undefined) {
+        console.log('[SESSION] 📡 Class-switch postMessage received:', d);
+        setCurrentDatabase(d.currentClass);
+      }
+    });
+
+    document.addEventListener('classSwitch', (event) => {
+      const db = event.detail?.currentClass || event.detail?.database;
+      if (db) {
+        console.log('[SESSION] 📡 classSwitch DOM event received:', event.detail);
+        setCurrentDatabase(db);
+      }
+    });
+
+    console.log('[SESSION] Class-switch listeners installed (postMessage + DOM event)');
+  })();
+
+
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  class PersonnelManager {
+    constructor() {
+      this.currentPage = 1;
+      this.recordsPerPage = 10;
+      this.personnel = [];
+      this.filteredPersonnel = [];
+      this.currentViewId = null;
+      this.personnelType = 'current';
+      this.currentView = 'current';
+      this.lookupMaps = {};
+      this.lookupsLoaded = false;
+      this.isInitializing = false;
+      this.paginationInfo = {};
+      this.eventListenersAttached = false;
+      this.lastFilterParams = null;
+      this.forceNextLoad = false;
+      this.activeFilterController = null;
+    }
+
+    async init() {
+      if (this.isInitializing) return;
+      this.isInitializing = true;
+
+      try {
+        await this.loadLookupData();
+        this.lookupsLoaded = true;
+        await this.loadAllDropdowns();
+        this.setupEventListeners();
+        this.setupSearchDebounce();
+        this.setupFilterListeners();
+        this.injectSyncButton();         // ← NEW
+      } finally {
+        this.isInitializing = false;
+      }
+    }
+
+    // ───────────────────────────────────────────────────────────────────────────
+    // SYNC BUTTON — sits inside the search input (right edge), visually part of it
+    // ───────────────────────────────────────────────────────────────────────────
+    injectSyncButton() {
+      const searchInput = document.getElementById('current-personnel-search');
+      if (!searchInput) return;
+      if (document.getElementById('sync-personnel-btn')) return;
+
+      const inputParent = searchInput.parentNode;
+
+      if (!inputParent.querySelector('.sync-input-wrap')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'sync-input-wrap';
+        wrap.style.cssText = 'position: relative; display: inline-flex; width: 66.666%;';
+        inputParent.insertBefore(wrap, searchInput);
+        wrap.appendChild(searchInput);
+
+        searchInput.style.width = '100%';
+        searchInput.style.paddingRight = '2.2rem';
+        searchInput.style.boxSizing = 'border-box';
+      }
+
+      const wrap = inputParent.querySelector('.sync-input-wrap');
+
+      const btn = document.createElement('button');
+      btn.id = 'sync-personnel-btn';
+      btn.type = 'button';
+      btn.title = 'Sync / Reset to page 1';
+      btn.style.cssText = [
+        'position: absolute',
+        'right: 8px',
+        'top: 50%',
+        'transform: translateY(-50%)',
+        'background: none',
+        'border: none',
+        'cursor: pointer',
+        'color: #9ca3af',
+        'display: flex',
+        'align-items: center',
+        'justify-content: center',
+        'padding: 2px',
+        'border-radius: 3px',
+        'transition: color 0.15s, background 0.15s',
+        'z-index: 2',
+        'line-height: 0',
+      ].join(';');
+      btn.innerHTML = `
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none"
            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
         <path stroke-linecap="round" stroke-linejoin="round"
               d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9
                  m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>`;
-    btn.addEventListener('mouseenter', () => { btn.style.color = '#2563eb'; btn.style.background = '#eff6ff'; });
-    btn.addEventListener('mouseleave', () => { btn.style.color = '#9ca3af'; btn.style.background = 'none'; });
-    btn.addEventListener('click', (e) => { e.stopPropagation(); this.showSyncModal(); });
+      btn.addEventListener('mouseenter', () => { btn.style.color = '#2563eb'; btn.style.background = '#eff6ff'; });
+      btn.addEventListener('mouseleave', () => { btn.style.color = '#9ca3af'; btn.style.background = 'none'; });
+      btn.addEventListener('click', (e) => { e.stopPropagation(); this.showSyncModal(); });
 
-    wrap.appendChild(btn);
-    console.log('[SYNC] Sync button injected inside search input');
-  }
+      wrap.appendChild(btn);
+      console.log('[SYNC] Sync button injected inside search input');
+    }
 
-  showSyncModal() {
-    // Create modal if it doesn't already exist
-    let modal = document.getElementById('syncPersonnelModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'syncPersonnelModal';
-      modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden';
-      modal.innerHTML = `
+    showSyncModal() {
+      let modal = document.getElementById('syncPersonnelModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'syncPersonnelModal';
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden';
+        modal.innerHTML = `
         <div class="bg-white rounded-lg shadow-xl max-w-sm w-full mx-4">
           <div class="p-6">
             <div class="flex items-center justify-center w-12 h-12 mx-auto bg-yellow-100 rounded-full mb-4">
@@ -494,171 +490,38 @@ class PersonnelManager {
                 Cancel
               </button>
               <button id="syncConfirmBtn"
-                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
                 Sync &amp; Reset
               </button>
             </div>
           </div>
         </div>
       `;
-      document.body.appendChild(modal);
+        document.body.appendChild(modal);
 
-      document.getElementById('syncCancelBtn').addEventListener('click', () => {
-        modal.classList.add('hidden');
-      });
-      document.getElementById('syncConfirmBtn').addEventListener('click', async () => {
-        modal.classList.add('hidden');
-        await this.syncReset();
-      });
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.add('hidden');
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        document.getElementById('syncCancelBtn').addEventListener('click', () => {
           modal.classList.add('hidden');
-        }
-      });
-    }
-
-    modal.classList.remove('hidden');
-  }
-
-  /** Hard reset: clear everything across ALL sessions, reload page 1 fresh */
-  async syncReset() {
-    console.log('[SYNC] syncReset() triggered — wiping all personnel state');
-
-    // Clear search inputs
-    const searchInput = document.getElementById('current-personnel-search');
-    const rankFilter  = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-    if (searchInput)  searchInput.value  = '';
-    if (rankFilter)   rankFilter.value   = '';
-    if (statusFilter) statusFilter.value = '';
-
-    // Wipe ALL keys for all sessions (not just current) so nothing is left over
-    clearAllPersonnelState();
-
-    this.lastFilterParams = null;
-    this.forceNextLoad = false; // clearAllPersonnelState makes forceNextLoad unnecessary
-
-    console.log('[SYNC] All state cleared — loading fresh page 1');
-    await this.loadPaginatedData(this.personnelType, 1);
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-
-  async apiRequest(url, options = {}) {
-    try {
-      const response = await fetch(url, {
-        ...options,
-        headers: { ...API_HEADERS, ...options.headers }
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
-      return data;
-    } catch (error) {
-      console.error('API Request failed:', error);
-      this.showError(error.message);
-      throw error;
-    }
-  }
-
-  async loadPersonnelData(type = 'current', page = 1) {
-    this.currentView = type;
-    this.personnelType = type;
-
-    // Force flag bypasses all snapshot logic
-    if (this.forceNextLoad) {
-      console.log('⚡ Forcing fresh load (skipping snapshot restoration)');
-      this.forceNextLoad = false;
-      await this.loadPaginatedData(type, page);
-      return;
-    }
-
-    // Priority 1: Restore filter state
-    const shouldRestoreFilters = this.hasActiveFilterState();
-
-    if (shouldRestoreFilters) {
-      console.log('⏭️ Skipping pagination load, will restore filters instead');
-      this.currentPage = page;
-      const hasFilters = await this.restoreFilterState();
-      if (hasFilters) return;
-    }
-
-    // Priority 2: Restore normal pagination state — BUT only when page > 1
-    // so that a deliberate navigate-to-page-1 is never blocked by a stale snapshot.
-    if (!shouldRestoreFilters) {
-      const shouldRestoreNormal = this.hasNormalPaginationState(page);
-
-      if (shouldRestoreNormal) {
-        console.log('⏭️ Restoring normal pagination state for page', page);
-        const restored = await this.restoreNormalPaginationState();
-        if (restored) return;
+        });
+        document.getElementById('syncConfirmBtn').addEventListener('click', async () => {
+          modal.classList.add('hidden');
+          await this.syncReset();
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            modal.classList.add('hidden');
+          }
+        });
       }
+
+      modal.classList.remove('hidden');
     }
 
-    // Priority 3: Fresh API call
-    await this.loadPaginatedData(type, page);
-  }
+    async syncReset() {
+      console.log('[SYNC] syncReset() triggered — wiping all personnel state');
 
-  getCurrentFilters() {
-    const searchInput = document.getElementById('current-personnel-search');
-    const rankFilter = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-    return {
-      search: searchInput?.value.trim() || '',
-      rank: rankFilter?.value || '',
-      status: statusFilter?.value || ''
-    };
-  }
-
-  employeeMatchesFilters(employee, filters) {
-    if (filters.status) {
-      const employeeStatus = (employee.DateLeft || employee.exittype) ? 'INACTIVE' : 'ACTIVE';
-      if (employeeStatus !== filters.status) return false;
-    }
-    if (filters.rank && employee.Title !== filters.rank) return false;
-    if (filters.search) {
-      const searchTerm = filters.search.toLowerCase();
-      const searchableFields = [
-        employee.Empl_ID,
-        employee.Surname,
-        employee.OtherName,
-        employee.Title,
-        employee.email,
-        employee.gsm_number,
-        `${employee.Surname} ${employee.OtherName}`
-      ].filter(Boolean).map(f => f.toLowerCase());
-      if (!searchableFields.some(field => field.includes(searchTerm))) return false;
-    }
-    return true;
-  }
-
-  async findEmployeePage(employeeId, filters) {
-    try {
-      const params = new URLSearchParams({ findEmployee: employeeId, limit: '10' });
-      if (filters.search) params.append('q', filters.search);
-      if (filters.rank) params.append('rank', filters.rank);
-
-      const response = await fetch(`/personnel/employees-current/search?${params.toString()}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-
-      if (!response.ok) throw new Error('Failed to find employee page');
-      const result = await response.json();
-      return result.employeePage;
-    } catch (error) {
-      console.error('❌ Error finding employee page:', error);
-      return 1;
-    }
-  }
-
-  async navigateToEmployee(employeeId) {
-    try {
       const searchInput = document.getElementById('current-personnel-search');
       const rankFilter = document.getElementById('rank-filter');
       const statusFilter = document.getElementById('status-filter');
@@ -666,524 +529,636 @@ class PersonnelManager {
       if (rankFilter) rankFilter.value = '';
       if (statusFilter) statusFilter.value = '';
 
-      this.clearFilterState();
-      this.clearNormalPaginationState();
+      clearAllPersonnelState();
 
-      const employeePage = await this.findEmployeePage(employeeId, {});
-      await this.loadPersonnelData('current', employeePage);
+      this.lastFilterParams = null;
+      this.forceNextLoad = false;
 
-      setTimeout(() => this.highlightEmployeeRow(employeeId), 300);
-    } catch (error) {
-      console.error('❌ Error navigating to employee:', error);
-      await this.loadPersonnelData('current', 1);
+      console.log('[SYNC] All state cleared — loading fresh page 1');
+      await this.loadPaginatedData(this.personnelType, 1);
     }
-  }
 
-  highlightEmployeeRow(employeeId) {
-    const tbody = document.getElementById('personnel-table-body');
-    if (!tbody) return;
-    tbody.querySelectorAll('tr').forEach(row => {
-      const firstCell = row.querySelector('td');
-      if (firstCell && firstCell.textContent.trim() === employeeId) {
-        row.classList.add('bg-blue-100');
-        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => {
-          row.classList.remove('bg-blue-100');
-          row.classList.add('transition-colors', 'duration-1000');
-        }, 2000);
+    // ───────────────────────────────────────────────────────────────────────────
+
+    async apiRequest(url, options = {}) {
+      try {
+        const response = await auth.fetchWithAuth(url, {
+          ...options,
+          headers: { ...API_HEADERS, ...options.headers }
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        return data;
+      } catch (error) {
+        console.error('API Request failed:', error);
+        this.showError(error.message);
+        throw error;
       }
-    });
-  }
-
-  showFilteredOutMessage(employeeData, messageType = 'filtered') {
-    const modal = document.getElementById('employeeFilteredModal');
-    const titleElement = modal?.querySelector('h3');
-    const messageElement = modal?.querySelector('p:first-of-type');
-    const detailElement = modal?.querySelector('p:last-of-type');
-    const nameDisplay = document.getElementById('filteredEmployeeName');
-    const closeBtn = document.getElementById('closeFilteredModal');
-    const clearBtn = document.getElementById('clearFiltersAndNavigate');
-
-    if (!modal || !nameDisplay || !closeBtn || !clearBtn) return;
-
-    const fullName = `${employeeData.Surname || ''} ${employeeData.OtherName || ''}`.trim();
-    nameDisplay.textContent = fullName || employeeData.Empl_ID;
-
-    if (messageType === 'statusChanged') {
-      const newStatus = (employeeData.DateLeft || employeeData.exittype) ? 'INACTIVE' : 'ACTIVE';
-      if (titleElement) titleElement.textContent = 'Employee Status Changed!';
-      if (messageElement) {
-        messageElement.innerHTML = `
-          <span class="font-medium">${fullName || employeeData.Empl_ID}</span> 
-          status changed to <span class="font-bold text-${newStatus === 'ACTIVE' ? 'green' : 'red'}-600">${newStatus}</span>.
-        `;
-      }
-      if (detailElement) detailElement.textContent = "This employee doesn't match your current filters and won't appear in the list.";
-    } else {
-      if (titleElement) titleElement.textContent = 'Employee Added Successfully!';
-      if (messageElement) {
-        messageElement.innerHTML = `<span class="font-medium">${fullName || employeeData.Empl_ID}</span> has been added.`;
-      }
-      if (detailElement) detailElement.textContent = "This employee doesn't match your current filters and won't appear in the list.";
     }
 
-    this.pendingNavigationId = employeeData.Empl_ID;
-    modal.classList.remove('hidden');
+    async loadPersonnelData(type = 'current', page = 1) {
+      this.currentView = type;
+      this.personnelType = type;
 
-    closeBtn.onclick = () => {
-      modal.classList.add('hidden');
-      this.pendingNavigationId = null;
-    };
-
-    clearBtn.onclick = async () => {
-      modal.classList.add('hidden');
-      await this.navigateToEmployee(this.pendingNavigationId);
-      this.pendingNavigationId = null;
-    };
-
-    modal.onclick = (e) => {
-      if (e.target === modal) {
-        modal.classList.add('hidden');
-        this.pendingNavigationId = null;
-      }
-    };
-  }
-
-  async handleEmployeeAdded(employeeData, source = 'create') {
-    const currentFilters = this.getCurrentFilters();
-    const hasActiveFilters = currentFilters.search || currentFilters.rank || currentFilters.status;
-
-    if (!hasActiveFilters) {
-      await this.navigateToEmployee(employeeData.Empl_ID);
-      return;
-    }
-
-    if (this.employeeMatchesFilters(employeeData, currentFilters)) {
-      const employeePage = await this.findEmployeePage(employeeData.Empl_ID, currentFilters);
-      this.clearFilterState();
-      this.currentPage = employeePage;
-      await this.filterPersonnel();
-      setTimeout(() => this.highlightEmployeeRow(employeeData.Empl_ID), 300);
-    } else {
-      const messageType = source === 'statusChange' ? 'statusChanged' : 'filtered';
-      this.showFilteredOutMessage(employeeData, messageType);
-    }
-  }
-
-  async loadPaginatedData(type, page) {
-    try {
-      const result = await this.apiRequest(`${API_BASE}/employees-current-pages?page=${page}&limit=10`);
-      const allPersonnel = result.data || [];
-      this.paginationInfo = result.pagination || {};
-
-      const normalized = allPersonnel.map(p => ({
-        ...p,
-        Status: (p.DateLeft || p.exittype) ? 'INACTIVE' : (p.Status || 'ACTIVE')
-      }));
-
-      this.personnel = normalized.filter(p => !p.DateLeft && !p.exittype);
-      this.filteredPersonnel = [...this.personnel];
-      this.currentPage = page;
-
-      this.saveNormalPaginationState();
-      this.renderTable();
-
-      console.log(`Loaded ${this.personnel.length} ${type} personnel on page ${page}`);
-    } catch (error) {
-      console.error('Failed to load personnel:', error);
-      this.personnel = [];
-      this.filteredPersonnel = [];
-      this.renderTable();
-    }
-  }
-
-  // ── Normal pagination state ─────────────────────────────────────────────────
-
-  saveNormalPaginationState() {
-    savePersonnelState('personnel_pagination_current', {
-      page: this.currentPage,
-      data: this.filteredPersonnel,
-      paginationInfo: this.paginationInfo,
-      isNormalView: true
-    });
-  }
-
-  /**
-   * Restore snapshot only when:
-   *  - There IS a valid snapshot
-   *  - The snapshot is for a page > 1  (page 1 is always loaded fresh)
-   *  - The requested page matches the saved page (so navigating to a different
-   *    page never picks up a stale snapshot from another page)
-   */
-  hasNormalPaginationState(requestedPage) {
-    const state = loadPersonnelState('personnel_pagination_current');
-    if (!state) return false;
-    if (state.isNormalView !== true) return false;
-    // Never restore a page-1 snapshot — always load page 1 fresh from the API.
-    if ((state.page || 1) <= 1) return false;
-    // Only restore when the caller is asking for exactly the same page.
-    if (requestedPage !== state.page) return false;
-    return true;
-  }
-
-  async restoreNormalPaginationState() {
-    const state = loadPersonnelState('personnel_pagination_current');
-    if (!state) return false;
-
-    console.log('📥 Restoring normal pagination:', state);
-
-    if (state.page) this.currentPage = state.page;
-    if (state.paginationInfo) this.paginationInfo = state.paginationInfo;
-
-    if (state.data && Array.isArray(state.data) && state.data.length > 0) {
-      this.personnel = state.data;
-      this.filteredPersonnel = [...this.personnel];
-      this.renderTable();
-      return true;
-    }
-
-    return false;
-  }
-
-  // ── Filter state ────────────────────────────────────────────────────────────
-
-  hasActiveFilterState() {
-    const state = loadPersonnelState('personnel_filter_current');
-    if (!state) return false;
-    return !!(state.search || state.rank || state.status);
-  }
-
-  saveFilterState(search, rank, status) {
-    savePersonnelState('personnel_filter_current', {
-      search: search || '',
-      rank: rank || '',
-      status: status || '',
-      page: this.currentPage,
-      data: this.filteredPersonnel,
-      paginationInfo: this.paginationInfo
-    });
-  }
-
-  saveCurrentFilterState() {
-    const { search, rank, status } = this.getCurrentFilters();
-    this.saveFilterState(search, rank, status);
-  }
-
-  async restoreFilterState() {
-    const state = loadPersonnelState('personnel_filter_current');
-    if (!state) return false;
-
-    console.log('📥 Restoring filters:', state);
-    this.lastFilterParams = null;
-
-    const searchInput = document.getElementById('current-personnel-search');
-    const rankFilter = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-
-    if (searchInput && state.search) searchInput.value = state.search;
-    if (rankFilter && state.rank) rankFilter.value = state.rank;
-    if (statusFilter && state.status) statusFilter.value = state.status;
-
-    if (state.page) this.currentPage = state.page;
-    if (state.paginationInfo) this.paginationInfo = state.paginationInfo;
-
-    if (state.data && Array.isArray(state.data) && state.data.length > 0) {
-      this.filteredPersonnel = state.data;
-      this.renderTable();
-      return true;
-    }
-
-    setTimeout(() => this.filterPersonnel(), 150);
-    return true;
-  }
-
-  clearFilterState() {
-    clearPersonnelState('personnel_filter_current');
-  }
-
-  clearNormalPaginationState() {
-    clearPersonnelState('personnel_pagination_current');
-  }
-
-  // ───────────────────────────────────────────────────────────────────────────
-
-  async filterPersonnel() {
-    const search = document.getElementById('current-personnel-search')?.value.trim() || '';
-    const rank = document.getElementById('rank-filter')?.value || '';
-    const status = document.getElementById('status-filter')?.value || '';
-
-    if (this.lastFilterParams) {
-      const sameFilters =
-        this.lastFilterParams.search === search &&
-        this.lastFilterParams.rank === rank &&
-        this.lastFilterParams.status === status;
-      const samePage = this.lastFilterParams.page === this.currentPage;
-      if (sameFilters && samePage) {
-        console.log('⏭️ Skipping duplicate filter call');
+      if (this.forceNextLoad) {
+        console.log('⚡ Forcing fresh load (skipping snapshot restoration)');
+        this.forceNextLoad = false;
+        await this.loadPaginatedData(type, page);
         return;
       }
-    }
 
-    this.lastFilterParams = { search, rank, status, page: this.currentPage };
+      const shouldRestoreFilters = this.hasActiveFilterState();
 
-    if (this.activeFilterController) {
-      this.activeFilterController.abort();
-    }
-
-    if (!search && !rank && !status) {
-      this.clearFilterState();
-      this.clearNormalPaginationState();
-      await this.loadPaginatedData(this.personnelType, 1);
-      return;
-    }
-
-    this.clearNormalPaginationState();
-
-    this.activeFilterController = new AbortController();
-    const currentController = this.activeFilterController;
-
-    try {
-      let apiData = [];
-
-      if (search || rank) {
-        const queryParams = [];
-        if (search) queryParams.push(`q=${encodeURIComponent(search)}`);
-        if (rank) queryParams.push(`rank=${encodeURIComponent(rank)}`);
-        queryParams.push(`page=${this.currentPage}`, `limit=10`);
-
-        const response = await fetch(
-          `/personnel/employees-current/search?${queryParams.join('&')}`,
-          {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            },
-            signal: currentController.signal
-          }
-        );
-
-        if (!response.ok) throw new Error('Search/Filter failed');
-
-        const result = await response.json();
-        apiData = result.data || [];
-        if (result.pagination) this.paginationInfo = result.pagination;
-      } else {
-        apiData = [...this.personnel];
+      if (shouldRestoreFilters) {
+        console.log('⏭️ Skipping pagination load, will restore filters instead');
+        this.currentPage = page;
+        const hasFilters = await this.restoreFilterState();
+        if (hasFilters) return;
       }
 
-      if (currentController.signal.aborted) return;
+      if (!shouldRestoreFilters) {
+        const shouldRestoreNormal = this.hasNormalPaginationState(page);
 
-      this.filteredPersonnel = apiData.filter(person => !status || person.Status === status);
-
-      if (!currentController.signal.aborted) {
-        this.saveFilterState(search, rank, status);
-      }
-
-      await this.renderTable();
-    } catch (error) {
-      if (error.name === 'AbortError') return;
-      console.error('❌ Filter error:', error);
-      const tableBody = document.getElementById('personnel-table-body');
-      if (tableBody) {
-        tableBody.innerHTML =
-          '<tr><td colspan="5" class="text-center py-4 text-red-600">Search failed. Please try again.</td></tr>';
-      }
-      this.updatePaginationInfo();
-    } finally {
-      if (this.activeFilterController === currentController) {
-        this.activeFilterController = null;
-      }
-    }
-  }
-
-  clearSearch() {
-    const searchInput = document.getElementById('current-personnel-search');
-    const rankFilter = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-    if (searchInput) searchInput.value = '';
-    if (rankFilter) rankFilter.value = '';
-    if (statusFilter) statusFilter.value = '';
-    this.clearFilterState();
-    this.loadPaginatedData(this.personnelType, 1);
-  }
-
-  nextPage() {
-    if (this._paginating) return; // debounce rapid clicks
-    this._paginating = true;
-    setTimeout(() => { this._paginating = false; }, 400);
-
-    const isFiltering = this.isSearchActive() || this.isFilterActive();
-    if (isFiltering) {
-      if (this.paginationInfo.hasNextPage) {
-        this.currentPage++;
-        this.filterPersonnel();
-      }
-    } else {
-      if (this.paginationInfo.hasNextPage) {
-        const targetPage = this.currentPage + 1;
-        this.currentPage = targetPage;
-        // Go directly to loadPaginatedData — skip snapshot restoration entirely
-        this.loadPaginatedData(this.personnelType, targetPage);
-      }
-    }
-  }
-
-  prevPage() {
-    if (this._paginating) return; // debounce rapid clicks
-    this._paginating = true;
-    setTimeout(() => { this._paginating = false; }, 400);
-
-    const isFiltering = this.isSearchActive() || this.isFilterActive();
-    if (isFiltering) {
-      if (this.paginationInfo.hasPreviousPage) {
-        this.currentPage--;
-        this.filterPersonnel();
-      }
-    } else {
-      if (this.paginationInfo.hasPreviousPage) {
-        const targetPage = this.currentPage - 1;
-        this.currentPage = targetPage;
-        // Go directly to loadPaginatedData — skip snapshot restoration entirely
-        this.loadPaginatedData(this.personnelType, targetPage);
-      }
-    }
-  }
-
-  setupEventListeners() {
-    // Use a DOM attribute as the guard — not an instance flag.
-    // This correctly handles SPA re-navigation where the HTML is re-injected
-    // and new DOM nodes exist even though eventListenersAttached is still true.
-    const prevPageBtn = document.getElementById('prev-page');
-    const nextPageBtn = document.getElementById('next-page');
-
-    if (prevPageBtn && !prevPageBtn.dataset.listenerBound) {
-      prevPageBtn.dataset.listenerBound = '1';
-      prevPageBtn.addEventListener('click', (e) => { e.preventDefault(); this.prevPage(); });
-    }
-
-    if (nextPageBtn && !nextPageBtn.dataset.listenerBound) {
-      nextPageBtn.dataset.listenerBound = '1';
-      nextPageBtn.addEventListener('click', (e) => { e.preventDefault(); this.nextPage(); });
-    }
-
-    this.eventListenersAttached = true;
-  }
-
-  setupSearchDebounce() {
-    let debounceTimer;
-    const searchInput = document.getElementById('current-personnel-search');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        clearTimeout(debounceTimer);
-        if (!e.target.value.trim()) {
-          this.currentPage = 1;
-          this.filterPersonnel();
-          return;
+        if (shouldRestoreNormal) {
+          console.log('⏭️ Restoring normal pagination state for page', page);
+          const restored = await this.restoreNormalPaginationState();
+          if (restored) return;
         }
-        debounceTimer = setTimeout(() => {
-          this.currentPage = 1;
-          this.filterPersonnel();
-        }, 500);
-      });
-    }
-  }
+      }
 
-  setupFilterListeners() {
-    const rankFilter = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-    if (rankFilter) {
-      rankFilter.addEventListener('change', () => {
-        this.currentPage = 1;
-        this.filterPersonnel();
-      });
+      await this.loadPaginatedData(type, page);
     }
-    if (statusFilter) {
-      statusFilter.addEventListener('change', () => {
-        this.currentPage = 1;
-        this.filterPersonnel();
-      });
+
+    getCurrentFilters() {
+      const searchInput = document.getElementById('current-personnel-search');
+      const rankFilter = document.getElementById('rank-filter');
+      const statusFilter = document.getElementById('status-filter');
+      return {
+        search: searchInput?.value.trim() || '',
+        rank: rankFilter?.value || '',
+        status: statusFilter?.value || ''
+      };
     }
-  }
 
-  async loadDropdown(endpoint, elementId, valueField, textField, placeholder) {
-    try {
-      const response = await fetch(`/reference/${endpoint}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
-      const data = await response.json();
-      const dropdown = document.getElementById(elementId);
-      if (!dropdown) return;
-      dropdown.innerHTML = `<option value="">${placeholder}</option>`;
-      data.forEach(item => {
-        const option = document.createElement('option');
-        option.value = item[valueField];
-        option.textContent = item[textField];
-        dropdown.appendChild(option);
-      });
-      return data;
-    } catch (err) {
-      console.error(`Failed to load ${endpoint}:`, err);
-      return [];
+    employeeMatchesFilters(employee, filters) {
+      if (filters.status) {
+        const employeeStatus = (employee.DateLeft || employee.exittype) ? 'INACTIVE' : 'ACTIVE';
+        if (employeeStatus !== filters.status) return false;
+      }
+      if (filters.rank && employee.Title !== filters.rank) return false;
+      if (filters.search) {
+        const searchTerm = filters.search.toLowerCase();
+        const searchableFields = [
+          employee.Empl_ID,
+          employee.Surname,
+          employee.OtherName,
+          employee.Title,
+          employee.email,
+          employee.gsm_number,
+          `${employee.Surname} ${employee.OtherName}`
+        ].filter(Boolean).map(f => f.toLowerCase());
+        if (!searchableFields.some(field => field.includes(searchTerm))) return false;
+      }
+      return true;
     }
-  }
 
-  async loadAllDropdowns() {
-    await this.loadDropdown('title', 'rank-filter', 'Description', 'Description', 'All Ranks');
-  }
-
-  async loadLookupData() {
-    const endpoints = ['title'];
-    await Promise.all(endpoints.map(async endpoint => {
+    async findEmployeePage(employeeId, filters) {
       try {
-        const res = await fetch(`/reference/${endpoint}`, {
+        const params = new URLSearchParams({ findEmployee: employeeId, limit: '10' });
+        if (filters.search) params.append('q', filters.search);
+        if (filters.rank) params.append('rank', filters.rank);
+
+        const response = await auth.fetchWithAuth(`/personnel/employees-current/search?${params.toString()}`, {
+          method: 'GET',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem('token')}`
           }
         });
-        if (!res.ok) { this.lookupMaps[endpoint] = {}; return; }
-        const result = await res.json();
-        const data = result.data || result;
-        if (!Array.isArray(data)) { this.lookupMaps[endpoint] = {}; return; }
-        const valueField = this.getValueField(endpoint);
-        const textField = this.getTextField(endpoint);
-        this.lookupMaps[endpoint] = Object.fromEntries(data.map(item => [item[valueField], item[textField]]));
-      } catch (err) {
-        console.error(`Failed to load ${endpoint}:`, err);
-        this.lookupMaps[endpoint] = {};
+
+        if (!response.ok) throw new Error('Failed to find employee page');
+        const result = await response.json();
+        return result.employeePage;
+      } catch (error) {
+        console.error('❌ Error finding employee page:', error);
+        return 1;
       }
-    }));
-  }
-
-  getValueField(endpoint) { return { title: 'Titlecode' }[endpoint] || 'code'; }
-  getTextField(endpoint) { return { title: 'Description' }[endpoint] || 'name'; }
-  resolveName(code, endpoint) {
-    if (!code) return 'N/A';
-    return this.lookupMaps[endpoint]?.[code] || code;
-  }
-
-  async renderTable() {
-    const tbody = document.getElementById('personnel-table-body');
-    if (!tbody) return;
-
-    const pageData = this.filteredPersonnel;
-
-    if (pageData.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-400">Loading...</td></tr>';
-      await new Promise(resolve => setTimeout(resolve, 300));
-      if (this.filteredPersonnel.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">No personnel found</td></tr>';
-      }
-      this.updatePaginationInfo();
-      return;
     }
 
-    tbody.innerHTML = pageData.map(person => `
+    async navigateToEmployee(employeeId) {
+      try {
+        const searchInput = document.getElementById('current-personnel-search');
+        const rankFilter = document.getElementById('rank-filter');
+        const statusFilter = document.getElementById('status-filter');
+        if (searchInput) searchInput.value = '';
+        if (rankFilter) rankFilter.value = '';
+        if (statusFilter) statusFilter.value = '';
+
+        this.clearFilterState();
+        this.clearNormalPaginationState();
+
+        const employeePage = await this.findEmployeePage(employeeId, {});
+        await this.loadPersonnelData('current', employeePage);
+
+        setTimeout(() => this.highlightEmployeeRow(employeeId), 300);
+      } catch (error) {
+        console.error('❌ Error navigating to employee:', error);
+        await this.loadPersonnelData('current', 1);
+      }
+    }
+
+    highlightEmployeeRow(employeeId) {
+      const tbody = document.getElementById('personnel-table-body');
+      if (!tbody) return;
+      tbody.querySelectorAll('tr').forEach(row => {
+        const firstCell = row.querySelector('td');
+        if (firstCell && firstCell.textContent.trim() === employeeId) {
+          row.classList.add('bg-green-100');
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(() => {
+            row.classList.remove('bg-green-100');
+            row.classList.add('transition-colors', 'duration-1000');
+          }, 2000);
+        }
+      });
+    }
+
+    showFilteredOutMessage(employeeData, messageType = 'filtered') {
+      const modal = document.getElementById('employeeFilteredModal');
+      const titleElement = modal?.querySelector('h3');
+      const messageElement = modal?.querySelector('p:first-of-type');
+      const detailElement = modal?.querySelector('p:last-of-type');
+      const nameDisplay = document.getElementById('filteredEmployeeName');
+      const closeBtn = document.getElementById('closeFilteredModal');
+      const clearBtn = document.getElementById('clearFiltersAndNavigate');
+
+      if (!modal || !nameDisplay || !closeBtn || !clearBtn) return;
+
+      const fullName = `${employeeData.Surname || ''} ${employeeData.OtherName || ''}`.trim();
+      nameDisplay.textContent = fullName || employeeData.Empl_ID;
+
+      if (messageType === 'statusChanged') {
+        const newStatus = (employeeData.DateLeft || employeeData.exittype) ? 'INACTIVE' : 'ACTIVE';
+        if (titleElement) titleElement.textContent = 'Employee Status Changed!';
+        if (messageElement) {
+          messageElement.innerHTML = `
+          <span class="font-medium">${fullName || employeeData.Empl_ID}</span> 
+          status changed to <span class="font-bold text-${newStatus === 'ACTIVE' ? 'green' : 'red'}-600">${newStatus}</span>.
+        `;
+        }
+        if (detailElement) detailElement.textContent = "This employee doesn't match your current filters and won't appear in the list.";
+      } else {
+        if (titleElement) titleElement.textContent = 'Employee Added Successfully!';
+        if (messageElement) {
+          messageElement.innerHTML = `<span class="font-medium">${fullName || employeeData.Empl_ID}</span> has been added.`;
+        }
+        if (detailElement) detailElement.textContent = "This employee doesn't match your current filters and won't appear in the list.";
+      }
+
+      this.pendingNavigationId = employeeData.Empl_ID;
+      modal.classList.remove('hidden');
+
+      closeBtn.onclick = () => {
+        modal.classList.add('hidden');
+        this.pendingNavigationId = null;
+      };
+
+      clearBtn.onclick = async () => {
+        modal.classList.add('hidden');
+        await this.navigateToEmployee(this.pendingNavigationId);
+        this.pendingNavigationId = null;
+      };
+
+      modal.onclick = (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          this.pendingNavigationId = null;
+        }
+      };
+    }
+
+    async handleEmployeeAdded(employeeData, source = 'create') {
+      const currentFilters = this.getCurrentFilters();
+      const hasActiveFilters = currentFilters.search || currentFilters.rank || currentFilters.status;
+
+      if (!hasActiveFilters) {
+        await this.navigateToEmployee(employeeData.Empl_ID);
+        return;
+      }
+
+      if (this.employeeMatchesFilters(employeeData, currentFilters)) {
+        const employeePage = await this.findEmployeePage(employeeData.Empl_ID, currentFilters);
+        this.clearFilterState();
+        this.currentPage = employeePage;
+        await this.filterPersonnel();
+        setTimeout(() => this.highlightEmployeeRow(employeeData.Empl_ID), 300);
+      } else {
+        const messageType = source === 'statusChange' ? 'statusChanged' : 'filtered';
+        this.showFilteredOutMessage(employeeData, messageType);
+      }
+    }
+
+    async loadPaginatedData(type, page) {
+      try {
+        const result = await this.apiRequest(`${API_BASE}/employees-current-pages?page=${page}&limit=10`);
+        const allPersonnel = result.data || [];
+        this.paginationInfo = result.pagination || {};
+
+        const normalized = allPersonnel.map(p => ({
+          ...p,
+          Status: (p.DateLeft || p.exittype) ? 'INACTIVE' : (p.Status || 'ACTIVE')
+        }));
+
+        this.personnel = normalized.filter(p => !p.DateLeft && !p.exittype);
+        this.filteredPersonnel = [...this.personnel];
+        this.currentPage = page;
+
+        this.saveNormalPaginationState();
+        this.renderTable();
+
+        console.log(`Loaded ${this.personnel.length} ${type} personnel on page ${page}`);
+      } catch (error) {
+        console.error('Failed to load personnel:', error);
+        this.personnel = [];
+        this.filteredPersonnel = [];
+        this.renderTable();
+      }
+    }
+
+    // ── Normal pagination state ─────────────────────────────────────────────────
+
+    saveNormalPaginationState() {
+      savePersonnelState('personnel_pagination_current', {
+        page: this.currentPage,
+        data: this.filteredPersonnel,
+        paginationInfo: this.paginationInfo,
+        isNormalView: true
+      });
+    }
+
+    hasNormalPaginationState(requestedPage) {
+      const state = loadPersonnelState('personnel_pagination_current');
+      if (!state) return false;
+      if (state.isNormalView !== true) return false;
+      if ((state.page || 1) <= 1) return false;
+      if (requestedPage !== state.page) return false;
+      return true;
+    }
+
+    async restoreNormalPaginationState() {
+      const state = loadPersonnelState('personnel_pagination_current');
+      if (!state) return false;
+
+      console.log('📥 Restoring normal pagination:', state);
+
+      if (state.page) this.currentPage = state.page;
+      if (state.paginationInfo) this.paginationInfo = state.paginationInfo;
+
+      if (state.data && Array.isArray(state.data) && state.data.length > 0) {
+        this.personnel = state.data;
+        this.filteredPersonnel = [...this.personnel];
+        this.renderTable();
+        return true;
+      }
+
+      return false;
+    }
+
+    // ── Filter state ────────────────────────────────────────────────────────────
+
+    hasActiveFilterState() {
+      const state = loadPersonnelState('personnel_filter_current');
+      if (!state) return false;
+      return !!(state.search || state.rank || state.status);
+    }
+
+    saveFilterState(search, rank, status) {
+      savePersonnelState('personnel_filter_current', {
+        search: search || '',
+        rank: rank || '',
+        status: status || '',
+        page: this.currentPage,
+        data: this.filteredPersonnel,
+        paginationInfo: this.paginationInfo
+      });
+    }
+
+    saveCurrentFilterState() {
+      const { search, rank, status } = this.getCurrentFilters();
+      this.saveFilterState(search, rank, status);
+    }
+
+    async restoreFilterState(refetchFromBackend = false) {
+      const state = loadPersonnelState('personnel_filter_current');
+      if (!state) return false;
+
+      console.log('📥 Restoring filters:', state);
+      this.lastFilterParams = null;
+
+      const searchInput = document.getElementById('current-personnel-search');
+      const rankFilter = document.getElementById('rank-filter');
+      const statusFilter = document.getElementById('status-filter');
+
+      if (searchInput && state.search) searchInput.value = state.search;
+      if (rankFilter && state.rank) rankFilter.value = state.rank;
+      if (statusFilter && state.status) statusFilter.value = state.status;
+
+      if (state.page) this.currentPage = state.page;
+      if (state.paginationInfo) this.paginationInfo = state.paginationInfo;
+
+      // If coming back from edit, bypass cache and refetch live data
+      if (refetchFromBackend || !state.data || !Array.isArray(state.data) || state.data.length === 0) {
+        await this.filterPersonnel();
+        return true;
+      }
+
+      this.filteredPersonnel = state.data;
+      this.renderTable();
+      return true;
+    }
+
+    clearFilterState() {
+      clearPersonnelState('personnel_filter_current');
+    }
+
+    clearNormalPaginationState() {
+      clearPersonnelState('personnel_pagination_current');
+    }
+
+    // ───────────────────────────────────────────────────────────────────────────
+
+    async filterPersonnel() {
+      const search = document.getElementById('current-personnel-search')?.value.trim() || '';
+      const rank = document.getElementById('rank-filter')?.value || '';
+      const status = document.getElementById('status-filter')?.value || '';
+
+      if (this.lastFilterParams) {
+        const sameFilters =
+          this.lastFilterParams.search === search &&
+          this.lastFilterParams.rank === rank &&
+          this.lastFilterParams.status === status;
+        const samePage = this.lastFilterParams.page === this.currentPage;
+        if (sameFilters && samePage) {
+          console.log('⏭️ Skipping duplicate filter call');
+          return;
+        }
+      }
+
+      this.lastFilterParams = { search, rank, status, page: this.currentPage };
+
+      if (this.activeFilterController) {
+        this.activeFilterController.abort();
+      }
+
+      if (!search && !rank && !status) {
+        this.clearFilterState();
+        this.clearNormalPaginationState();
+        await this.loadPaginatedData(this.personnelType, 1);
+        return;
+      }
+
+      this.clearNormalPaginationState();
+
+      this.activeFilterController = new AbortController();
+      const currentController = this.activeFilterController;
+
+      try {
+        let apiData = [];
+
+        if (search || rank) {
+          const queryParams = [];
+          if (search) queryParams.push(`q=${encodeURIComponent(search)}`);
+          if (rank) queryParams.push(`rank=${encodeURIComponent(rank)}`);
+          queryParams.push(`page=${this.currentPage}`, `limit=10`);
+
+          const response = await auth.fetchWithAuth(
+            `/personnel/employees-current/search?${queryParams.join('&')}`,
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              },
+              signal: currentController.signal
+            }
+          );
+
+          if (!response.ok) throw new Error('Search/Filter failed');
+
+          const result = await response.json();
+          apiData = result.data || [];
+          if (result.pagination) this.paginationInfo = result.pagination;
+        } else {
+          apiData = [...this.personnel];
+        }
+
+        if (currentController.signal.aborted) return;
+
+        this.filteredPersonnel = apiData.filter(person => !status || person.Status === status);
+
+        if (!currentController.signal.aborted) {
+          this.saveFilterState(search, rank, status);
+        }
+
+        await this.renderTable();
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('❌ Filter error:', error);
+        const tableBody = document.getElementById('personnel-table-body');
+        if (tableBody) {
+          tableBody.innerHTML =
+            '<tr><td colspan="5" class="text-center py-4 text-red-600">Search failed. Please try again.</td></tr>';
+        }
+        this.updatePaginationInfo();
+      } finally {
+        if (this.activeFilterController === currentController) {
+          this.activeFilterController = null;
+        }
+      }
+    }
+
+    clearSearch() {
+      const searchInput = document.getElementById('current-personnel-search');
+      const rankFilter = document.getElementById('rank-filter');
+      const statusFilter = document.getElementById('status-filter');
+      if (searchInput) searchInput.value = '';
+      if (rankFilter) rankFilter.value = '';
+      if (statusFilter) statusFilter.value = '';
+      this.clearFilterState();
+      this.loadPaginatedData(this.personnelType, 1);
+    }
+
+    nextPage() {
+      if (this._paginating) return;
+      this._paginating = true;
+      setTimeout(() => { this._paginating = false; }, 400);
+
+      const isFiltering = this.isSearchActive() || this.isFilterActive();
+      if (isFiltering) {
+        if (this.paginationInfo.hasNextPage) {
+          this.currentPage++;
+          this.filterPersonnel();
+        }
+      } else {
+        if (this.paginationInfo.hasNextPage) {
+          const targetPage = this.currentPage + 1;
+          this.currentPage = targetPage;
+          this.loadPaginatedData(this.personnelType, targetPage);
+        }
+      }
+    }
+
+    prevPage() {
+      if (this._paginating) return;
+      this._paginating = true;
+      setTimeout(() => { this._paginating = false; }, 400);
+
+      const isFiltering = this.isSearchActive() || this.isFilterActive();
+      if (isFiltering) {
+        if (this.paginationInfo.hasPreviousPage) {
+          this.currentPage--;
+          this.filterPersonnel();
+        }
+      } else {
+        if (this.paginationInfo.hasPreviousPage) {
+          const targetPage = this.currentPage - 1;
+          this.currentPage = targetPage;
+          this.loadPaginatedData(this.personnelType, targetPage);
+        }
+      }
+    }
+
+    setupEventListeners() {
+      const prevPageBtn = document.getElementById('prev-page');
+      const nextPageBtn = document.getElementById('next-page');
+
+      if (prevPageBtn && !prevPageBtn.dataset.listenerBound) {
+        prevPageBtn.dataset.listenerBound = '1';
+        prevPageBtn.addEventListener('click', (e) => { e.preventDefault(); this.prevPage(); });
+      }
+
+      if (nextPageBtn && !nextPageBtn.dataset.listenerBound) {
+        nextPageBtn.dataset.listenerBound = '1';
+        nextPageBtn.addEventListener('click', (e) => { e.preventDefault(); this.nextPage(); });
+      }
+
+      this.eventListenersAttached = true;
+    }
+
+    setupSearchDebounce() {
+      let debounceTimer;
+      const searchInput = document.getElementById('current-personnel-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          clearTimeout(debounceTimer);
+          if (!e.target.value.trim()) {
+            this.currentPage = 1;
+            this.filterPersonnel();
+            return;
+          }
+          debounceTimer = setTimeout(() => {
+            this.currentPage = 1;
+            this.filterPersonnel();
+          }, 500);
+        });
+      }
+    }
+
+    setupFilterListeners() {
+      const rankFilter = document.getElementById('rank-filter');
+      const statusFilter = document.getElementById('status-filter');
+      if (rankFilter) {
+        rankFilter.addEventListener('change', () => {
+          this.currentPage = 1;
+          this.filterPersonnel();
+        });
+      }
+      if (statusFilter) {
+        statusFilter.addEventListener('change', () => {
+          this.currentPage = 1;
+          this.filterPersonnel();
+        });
+      }
+    }
+
+    async loadDropdown(endpoint, elementId, valueField, textField, placeholder) {
+      try {
+        const response = await auth.fetchWithAuth(`/reference/${endpoint}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        });
+        const data = await response.json();
+        const dropdown = document.getElementById(elementId);
+        if (!dropdown) return;
+        dropdown.innerHTML = `<option value="">${placeholder}</option>`;
+        data.forEach(item => {
+          const option = document.createElement('option');
+          option.value = item[valueField];
+          option.textContent = item[textField];
+          dropdown.appendChild(option);
+        });
+        return data;
+      } catch (err) {
+        console.error(`Failed to load ${endpoint}:`, err);
+        return [];
+      }
+    }
+
+    async loadAllDropdowns() {
+      await this.loadDropdown('title', 'rank-filter', 'Description', 'Description', 'All Ranks');
+    }
+
+    async loadLookupData() {
+      const endpoints = ['title'];
+      await Promise.all(endpoints.map(async endpoint => {
+        try {
+          const res = await auth.fetchWithAuth(`/reference/${endpoint}`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+          });
+          if (!res.ok) { this.lookupMaps[endpoint] = {}; return; }
+          const result = await res.json();
+          const data = result.data || result;
+          if (!Array.isArray(data)) { this.lookupMaps[endpoint] = {}; return; }
+          const valueField = this.getValueField(endpoint);
+          const textField = this.getTextField(endpoint);
+          this.lookupMaps[endpoint] = Object.fromEntries(data.map(item => [item[valueField], item[textField]]));
+        } catch (err) {
+          console.error(`Failed to load ${endpoint}:`, err);
+          this.lookupMaps[endpoint] = {};
+        }
+      }));
+    }
+
+    getValueField(endpoint) { return { title: 'Titlecode' }[endpoint] || 'code'; }
+    getTextField(endpoint) { return { title: 'Description' }[endpoint] || 'name'; }
+    resolveName(code, endpoint) {
+      if (!code) return 'N/A';
+      return this.lookupMaps[endpoint]?.[code] || code;
+    }
+
+    async renderTable() {
+      const tbody = document.getElementById('personnel-table-body');
+      if (!tbody) return;
+
+      const pageData = this.filteredPersonnel;
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-400">Loading...</td></tr>';
+        await new Promise(resolve => setTimeout(resolve, 300));
+        if (this.filteredPersonnel.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">No personnel found</td></tr>';
+        }
+        this.updatePaginationInfo();
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(person => `
       <tr class="hover:bg-gray-50">
         <td class="border border-gray-300 px-4 py-2">${this.escapeHtml(person.Empl_ID || '')}</td>
         <td class="border border-gray-300 px-4 py-2 font-medium">${this.escapeHtml(person.Surname || '')} ${this.escapeHtml(person.OtherName || '')}</td>
@@ -1195,411 +1170,420 @@ class PersonnelManager {
         </td>
         <td class="border border-gray-300 px-4 py-2 text-center">
           <button onclick="personnelManager.viewEmployee('${person.Empl_ID}')"
-                  class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 mr-1">View</button>
+                  class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 mr-1">View</button>
           <button onclick="personnelManager.editEmployee('${person.Empl_ID}')"
-                  class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700 mr-1">Edit</button>
+                  class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700 mr-1">Edit</button>
           <button onclick="personnelManager.deleteEmployee('${person.Empl_ID}')"
                   class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Delete</button>
         </td>
       </tr>
     `).join('');
 
-    this.updatePaginationInfo();
-  }
-
-  getStatusClass(status) {
-    const s = status?.toUpperCase();
-    if (s === 'ACTIVE' || s === '1') return 'bg-green-100 text-green-800';
-    if (s === 'INACTIVE' || s === '0') return 'bg-red-100 text-red-800';
-    return 'bg-yellow-100 text-yellow-800';
-  }
-
-  updatePaginationInfo() {
-    const displayedData = this.filteredPersonnel || this.personnel || [];
-    const pageInfo = this.paginationInfo || {};
-    const start = displayedData.length > 0
-      ? ((pageInfo.currentPage || this.currentPage) - 1) * (pageInfo.limit || 10) + 1
-      : 0;
-    const end = start + displayedData.length - 1;
-    const total = pageInfo.totalRecords || displayedData.length;
-
-    const showingStart = document.getElementById('showing-start');
-    const showingEnd = document.getElementById('showing-end');
-    const totalRecords = document.getElementById('total-records');
-    if (showingStart) showingStart.textContent = start;
-    if (showingEnd) showingEnd.textContent = end;
-    if (totalRecords) totalRecords.textContent = total;
-
-    const prevBtn = document.getElementById('prev-page');
-    const nextBtn = document.getElementById('next-page');
-    if (prevBtn) {
-      prevBtn.disabled = !pageInfo.hasPreviousPage;
-      prevBtn.classList.toggle('opacity-50', !pageInfo.hasPreviousPage);
+      this.updatePaginationInfo();
     }
-    if (nextBtn) {
-      nextBtn.disabled = !pageInfo.hasNextPage;
-      nextBtn.classList.toggle('opacity-50', !pageInfo.hasNextPage);
+
+    getStatusClass(status) {
+      const s = status?.toUpperCase();
+      if (s === 'ACTIVE' || s === '1') return 'bg-blue-100 text-blue-800';
+      if (s === 'INACTIVE' || s === '0') return 'bg-red-100 text-red-800';
+      return 'bg-yellow-100 text-yellow-800';
     }
-  }
 
-  isSearchActive() {
-    const searchInput = document.getElementById('current-personnel-search');
-    return searchInput && searchInput.value.trim().length > 0;
-  }
+    updatePaginationInfo() {
+      const displayedData = this.filteredPersonnel || this.personnel || [];
+      const pageInfo = this.paginationInfo || {};
+      const start = displayedData.length > 0
+        ? ((pageInfo.currentPage || this.currentPage) - 1) * (pageInfo.limit || 10) + 1
+        : 0;
+      const end = start + displayedData.length - 1;
+      const total = pageInfo.totalRecords || displayedData.length;
 
-  isFilterActive() {
-    const rankFilter = document.getElementById('rank-filter');
-    const statusFilter = document.getElementById('status-filter');
-    return (rankFilter && rankFilter.value) || (statusFilter && statusFilter.value);
-  }
+      const showingStart = document.getElementById('showing-start');
+      const showingEnd = document.getElementById('showing-end');
+      const totalRecords = document.getElementById('total-records');
+      if (showingStart) showingStart.textContent = start;
+      if (showingEnd) showingEnd.textContent = end;
+      if (totalRecords) totalRecords.textContent = total;
 
-  showSuccess(message) {
-    const popup = document.getElementById('actionPopup');
-    const icon = document.getElementById('popupIcon');
-    const text = document.getElementById('popupText');
-    if (!popup || !icon || !text) return;
-    icon.className = 'mx-auto h-12 w-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin';
-    text.textContent = message;
-    popup.classList.remove('hidden');
-    setTimeout(() => {
-      icon.className = 'mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-500 text-white';
-      icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      const prevBtn = document.getElementById('prev-page');
+      const nextBtn = document.getElementById('next-page');
+      if (prevBtn) {
+        prevBtn.disabled = !pageInfo.hasPreviousPage;
+        prevBtn.classList.toggle('opacity-50', !pageInfo.hasPreviousPage);
+      }
+      if (nextBtn) {
+        nextBtn.disabled = !pageInfo.hasNextPage;
+        nextBtn.classList.toggle('opacity-50', !pageInfo.hasNextPage);
+      }
+    }
+
+    isSearchActive() {
+      const searchInput = document.getElementById('current-personnel-search');
+      return searchInput && searchInput.value.trim().length > 0;
+    }
+
+    isFilterActive() {
+      const rankFilter = document.getElementById('rank-filter');
+      const statusFilter = document.getElementById('status-filter');
+      return (rankFilter && rankFilter.value) || (statusFilter && statusFilter.value);
+    }
+
+    showSuccess(message) {
+      const popup = document.getElementById('actionPopup');
+      const icon = document.getElementById('popupIcon');
+      const text = document.getElementById('popupText');
+      if (!popup || !icon || !text) return;
+      icon.className = 'relative w-10 h-10 mx-auto mb-4';
+      icon.innerHTML = `
+      <div class="absolute left-1 w-[6px] bg-green-600 rounded animate-grow-up"></div>
+      <div class="absolute right-1 w-[6px] bg-green-600 rounded animate-grow-down [animation-delay:0.3s]"></div>
+      <div class="absolute top-1/2 left-1 h-[6px] bg-green-600 rounded animate-expand [animation-delay:0.6s] -translate-y-1/2"></div>
+    `;
+      text.textContent = 'Processing...';
+      popup.classList.remove('hidden');
+      setTimeout(() => {
+        icon.className = 'mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-blue-500 text-white';
+        icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
       </svg>`;
-      text.textContent = 'Success!';
-      setTimeout(() => { popup.classList.add('hidden'); icon.innerHTML = ''; }, 1000);
-    }, 1500);
-  }
-
-  showError(message) { alert(`Error: ${message}`); }
-
-  async viewEmployee(id) {
-    this.currentViewId = id;
-    localStorage.setItem('pendingEmployeeView', id);
-    localStorage.setItem('currentPersonnelPage', this.currentPage);
-    localStorage.setItem('currentPersonnelType', this.personnelType);
-    localStorage.setItem('navigatedFromCurrentPersonnel', 'true');
-
-    await new Promise(resolve => setTimeout(resolve, 50));
-
-    try {
-      if (window.navigation?.navigateToSection) {
-        await window.navigation.navigateToSection('view-personnel', 'View Personnel');
-        await new Promise(resolve => setTimeout(resolve, 100));
-        if (!window.ViewPersonnel) window.ViewPersonnel = new ViewPersonnelManager();
-        let attempts = 0;
-        while (!window.ViewPersonnel?.loadEmployee && attempts < 10) {
-          await new Promise(resolve => setTimeout(resolve, 50));
-          attempts++;
-        }
-        if (window.ViewPersonnel?.loadEmployee) {
-          await window.ViewPersonnel.loadEmployee(id);
-          localStorage.removeItem('pendingEmployeeView');
-        }
-      }
-    } catch (error) {
-      console.error('Error navigating to view personnel:', error);
+        text.textContent = message + "!";
+        setTimeout(() => { popup.classList.add('hidden'); icon.innerHTML = ''; }, 1000);
+      }, 1500);
     }
-  }
 
-  async editEmployee(id) {
-    try {
+    showError(message) { alert(`Error: ${message}`); }
+
+    async viewEmployee(id) {
+      this.currentViewId = id;
+      localStorage.setItem('pendingEmployeeView', id);
       localStorage.setItem('currentPersonnelPage', this.currentPage);
       localStorage.setItem('currentPersonnelType', this.personnelType);
       localStorage.setItem('navigatedFromCurrentPersonnel', 'true');
-      localStorage.setItem('editingEmployeeId', id);
-      localStorage.setItem('isEditMode', 'true');
-      if (window.navigation?.navigateToSection) {
-        window.navigation.navigateToSection('add-personnel', 'Edit Personnel', { isEditMode: true });
-      }
-      setTimeout(async () => {
-        if (window.PersonnelAPI?.loadEmployeeDataForEdit) {
-          await window.PersonnelAPI.loadEmployeeDataForEdit(id);
-        }
-      }, 100);
-    } catch (error) {
-      this.showError('Failed to load employee for editing: ' + error.message);
-    }
-  }
+      localStorage.setItem('currentPersonnelReturnMode', 'view');
 
-  deleteEmployee(id) {
-    this.deleteId = id;
-    const modal = document.getElementById('deleteEmployeeModal');
-    const confirmBtn = document.getElementById('confirmDeleteEmployeeBtn');
-
-    if (modal) {
-      modal.classList.remove('hidden');
-
-      const newBtn = confirmBtn.cloneNode(true);
-      confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
-
-      newBtn.addEventListener('click', async () => {
-        try {
-          const currentPage = this.currentPage;
-          const currentFilters = this.getCurrentFilters();
-          const isFiltering = this.isSearchActive() || this.isFilterActive();
-
-          console.log('💾 State before delete:', { page: currentPage, filters: currentFilters });
-
-          const safeId = this.deleteId.replace(/\//g, '_SLASH_');
-          await this.apiRequest(`${API_BASE}/employees/${safeId}`, { method: 'DELETE' });
-
-          this.personnel = this.personnel.filter(p => p.Empl_ID !== this.deleteId);
-          this.filteredPersonnel = this.filteredPersonnel.filter(p => p.Empl_ID !== this.deleteId);
-
-          this.updateSnapshotsAfterDelete(this.deleteId, currentPage, isFiltering);
-
-          this.showSuccess('Personnel deleted successfully');
-          this.closeDeleteEmployee();
-
-          if (this.filteredPersonnel.length === 0) {
-            console.log('📄 Current page now empty, loading previous page');
-
-            const newTotalRecords = (this.paginationInfo.totalRecords || 0) - 1;
-            const newTotalPages = Math.ceil(newTotalRecords / 10);
-            const targetPage = currentPage > newTotalPages ? newTotalPages : currentPage;
-
-            console.log('📊 Navigating to page:', targetPage || 1);
-
-            // Reset so filterPersonnel/loadPersonnelData doesn't skip as duplicate
-            this.lastFilterParams = null;
-
-            if (isFiltering) {
-              this.currentPage = targetPage || 1;
-              await this.filterPersonnel();
-            } else {
-              await this.loadPersonnelData(this.personnelType, targetPage || 1);
-            }
-          } else {
-            console.log('✅ Page still has data, re-rendering');
-            if (this.paginationInfo.totalRecords) this.paginationInfo.totalRecords -= 1;
-            // Save updated snapshot so returning from another section shows correct data
-            if (isFiltering) {
-              this.saveFilterState(currentFilters.search, currentFilters.rank, currentFilters.status);
-            } else {
-              this.saveNormalPaginationState();
-            }
-            await this.renderTable();
-          }
-
-        } catch (error) {
-          this.showError('Failed to delete personnel: ' + error.message);
-        }
-      });
-    }
-  }
-
-  updateSnapshotsAfterDelete(employeeId, currentPage, isFiltering) {
-    console.log('🔄 Removing employee from snapshots:', employeeId);
-
-    const sectionType = this.personnelType || 'current';
-    const baseKeys = [
-      `personnel_pagination_${sectionType}`,
-      `personnel_filter_${sectionType}`
-    ];
-
-    let updatedCount = 0;
-
-    baseKeys.forEach(baseKey => {
-      const storageKey = buildStateKey(baseKey);
-      console.log(`[SNAPSHOT] Looking for key: "${storageKey}"`);
-      const snapshot = localStorage.getItem(storageKey);
-      if (!snapshot) {
-        console.log(`⏭️ ${storageKey} doesn't exist`);
-        return;
-      }
+      await new Promise(resolve => setTimeout(resolve, 50));
 
       try {
-        const state = JSON.parse(snapshot);
-        if (state.data && Array.isArray(state.data)) {
-          const beforeLength = state.data.length;
-          state.data = state.data.filter(p => p.Empl_ID !== employeeId);
-          const afterLength = state.data.length;
-
-          if (beforeLength !== afterLength) {
-            console.log(`💾 Updated ${storageKey}: ${beforeLength} → ${afterLength} records`);
-            if (state.paginationInfo?.totalRecords) state.paginationInfo.totalRecords -= 1;
-            state.timestamp = Date.now();
-            localStorage.setItem(storageKey, JSON.stringify(state));
-            updatedCount++;
-          } else {
-            console.log(`⏭️ Employee not found in ${storageKey}`);
+        if (window.navigation?.navigateToSection) {
+          await window.navigation.navigateToSection('view-personnel', 'View Personnel');
+          await new Promise(resolve => setTimeout(resolve, 100));
+          if (!window.ViewPersonnel) window.ViewPersonnel = new ViewPersonnelManager();
+          let attempts = 0;
+          while (!window.ViewPersonnel?.loadEmployee && attempts < 10) {
+            await new Promise(resolve => setTimeout(resolve, 50));
+            attempts++;
+          }
+          if (window.ViewPersonnel?.loadEmployee) {
+            await window.ViewPersonnel.loadEmployee(id);
+            localStorage.removeItem('pendingEmployeeView');
           }
         }
       } catch (error) {
-        console.error(`❌ Error updating ${storageKey}:`, error);
-        localStorage.removeItem(storageKey);
+        console.error('Error navigating to view personnel:', error);
       }
-    });
+    }
 
-    if (updatedCount > 0) {
-      console.log(`✅ Successfully updated ${updatedCount} snapshot(s)`);
-    } else {
-      console.warn('⚠️ No snapshots contained this employee');
+    async editEmployee(id) {
+      try {
+        localStorage.setItem('currentPersonnelPage', this.currentPage);
+        localStorage.setItem('currentPersonnelType', this.personnelType);
+        localStorage.setItem('navigatedFromCurrentPersonnel', 'true');
+        localStorage.setItem('currentPersonnelReturnMode', 'edit');
+        localStorage.setItem('editingEmployeeId', id);
+        localStorage.setItem('isEditMode', 'true');
+        if (window.navigation?.navigateToSection) {
+          window.navigation.navigateToSection('add-personnel', 'Edit Personnel', { isEditMode: true });
+        }
+        setTimeout(async () => {
+          if (window.PersonnelAPI?.loadEmployeeDataForEdit) {
+            await window.PersonnelAPI.loadEmployeeDataForEdit(id);
+          }
+        }, 100);
+      } catch (error) {
+        this.showError('Failed to load employee for editing: ' + error.message);
+      }
+    }
+
+    deleteEmployee(id) {
+      this.deleteId = id;
+      const modal = document.getElementById('deleteEmployeeModal');
+      const confirmBtn = document.getElementById('confirmDeleteEmployeeBtn');
+
+      if (modal) {
+        modal.classList.remove('hidden');
+
+        const newBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+
+        newBtn.addEventListener('click', async () => {
+          try {
+            const currentPage = this.currentPage;
+            const currentFilters = this.getCurrentFilters();
+            const isFiltering = this.isSearchActive() || this.isFilterActive();
+
+            console.log('💾 State before delete:', { page: currentPage, filters: currentFilters });
+
+            const safeId = this.deleteId.replace(/\//g, '_SLASH_');
+            await this.apiRequest(`${API_BASE}/employees/${safeId}`, { method: 'DELETE' });
+
+            this.personnel = this.personnel.filter(p => p.Empl_ID !== this.deleteId);
+            this.filteredPersonnel = this.filteredPersonnel.filter(p => p.Empl_ID !== this.deleteId);
+
+            this.updateSnapshotsAfterDelete(this.deleteId, currentPage, isFiltering);
+
+            this.showSuccess('Personnel deleted successfully');
+            this.closeDeleteEmployee();
+
+            if (this.filteredPersonnel.length === 0) {
+              console.log('📄 Current page now empty, loading previous page');
+
+              const newTotalRecords = (this.paginationInfo.totalRecords || 0) - 1;
+              const newTotalPages = Math.ceil(newTotalRecords / 10);
+              const targetPage = currentPage > newTotalPages ? newTotalPages : currentPage;
+
+              console.log('📊 Navigating to page:', targetPage || 1);
+
+              this.lastFilterParams = null;
+
+              if (isFiltering) {
+                this.currentPage = targetPage || 1;
+                await this.filterPersonnel();
+              } else {
+                await this.loadPersonnelData(this.personnelType, targetPage || 1);
+              }
+            } else {
+              console.log('✅ Page still has data, re-rendering');
+              if (this.paginationInfo.totalRecords) this.paginationInfo.totalRecords -= 1;
+              if (isFiltering) {
+                this.saveFilterState(currentFilters.search, currentFilters.rank, currentFilters.status);
+              } else {
+                this.saveNormalPaginationState();
+              }
+              await this.renderTable();
+            }
+
+          } catch (error) {
+            this.showError('Failed to delete personnel: ' + error.message);
+          }
+        });
+      }
+    }
+
+    updateSnapshotsAfterDelete(employeeId, currentPage, isFiltering) {
+      console.log('🔄 Removing employee from snapshots:', employeeId);
+
+      const sectionType = this.personnelType || 'current';
+      const baseKeys = [
+        `personnel_pagination_${sectionType}`,
+        `personnel_filter_${sectionType}`
+      ];
+
+      let updatedCount = 0;
+
+      baseKeys.forEach(baseKey => {
+        const storageKey = buildStateKey(baseKey);
+        console.log(`[SNAPSHOT] Looking for key: "${storageKey}"`);
+        const snapshot = localStorage.getItem(storageKey);
+        if (!snapshot) {
+          console.log(`⏭️ ${storageKey} doesn't exist`);
+          return;
+        }
+
+        try {
+          const state = JSON.parse(snapshot);
+          if (state.data && Array.isArray(state.data)) {
+            const beforeLength = state.data.length;
+            state.data = state.data.filter(p => p.Empl_ID !== employeeId);
+            const afterLength = state.data.length;
+
+            if (beforeLength !== afterLength) {
+              console.log(`💾 Updated ${storageKey}: ${beforeLength} → ${afterLength} records`);
+              if (state.paginationInfo?.totalRecords) state.paginationInfo.totalRecords -= 1;
+              state.timestamp = Date.now();
+              localStorage.setItem(storageKey, JSON.stringify(state));
+              updatedCount++;
+            } else {
+              console.log(`⏭️ Employee not found in ${storageKey}`);
+            }
+          }
+        } catch (error) {
+          console.error(`❌ Error updating ${storageKey}:`, error);
+          localStorage.removeItem(storageKey);
+        }
+      });
+
+      if (updatedCount > 0) {
+        console.log(`✅ Successfully updated ${updatedCount} snapshot(s)`);
+      } else {
+        console.warn('⚠️ No snapshots contained this employee');
+      }
+    }
+
+    closeDeleteEmployee() {
+      this.deleteId = null;
+      document.getElementById('deleteEmployeeModal')?.classList.add('hidden');
+    }
+
+    escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]
+      ));
+    }
+
+    capitalizeFirst(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+    }
+
+    async refresh() { await this.loadPersonnelData(this.personnelType, this.currentPage); }
+
+    reinitialize() {
+      this.eventListenersAttached = false;
+      this.setupEventListeners();
+      this.renderTable();
+      this.loadAllDropdowns();
     }
   }
 
-  closeDeleteEmployee() {
-    this.deleteId = null;
-    document.getElementById('deleteEmployeeModal')?.classList.add('hidden');
-  }
+  // ─────────────────────────────────────────────────────────────────────────────
+  // Bootstrap
+  // ─────────────────────────────────────────────────────────────────────────────
+  let personnelManager;
 
-  escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>"']/g, m => (
-      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]
-    ));
-  }
+  function detectAndHandleSessionChange() {
+    const LAST_SESSION_KEY = 'personnel_last_known_session';
+    const currentSid = getCurrentSessionId();
+    const lastSid = localStorage.getItem(LAST_SESSION_KEY);
+    const activeClass = localStorage.getItem('current_class') || localStorage.getItem('currentDatabase') || '(none)';
 
-  capitalizeFirst(str) {
-    if (!str) return '';
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-  }
+    console.log(`[SESSION-CHANGE] currentSid="${currentSid}", lastKnownSid="${lastSid}", activeClass="${activeClass}"`);
 
-  async refresh() { await this.loadPersonnelData(this.personnelType, this.currentPage); }
+    if (lastSid === null) {
+      console.log('[SESSION-CHANGE] First visit — recording session, no wipe needed');
+      localStorage.setItem(LAST_SESSION_KEY, currentSid);
+      return false;
+    }
 
-  reinitialize() {
-    this.eventListenersAttached = false;
-    this.setupEventListeners();
-    this.renderTable();
-    this.loadAllDropdowns();
-  }
-}
+    if (lastSid !== currentSid) {
+      console.warn(
+        `[SESSION-CHANGE] ⚠️  Session changed! "${lastSid}" → "${currentSid}". ` +
+        'Wiping all personnel state snapshots.'
+      );
+      clearAllPersonnelState();
+      localStorage.setItem(LAST_SESSION_KEY, currentSid);
+      return true;
+    }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bootstrap
-// ─────────────────────────────────────────────────────────────────────────────
-let personnelManager;
-
-/**
- * Detect whether the active session/database has changed since the last time
- * this page was initialized. If it has, wipe all saved state so stale data
- * from the previous session is never shown.
- *
- * The "last known session" is persisted in its own dedicated key so it
- * survives normal navigation but is updated on every session change.
- */
-function detectAndHandleSessionChange() {
-  const LAST_SESSION_KEY = 'personnel_last_known_session';
-  const currentSid = getCurrentSessionId();
-  const lastSid = localStorage.getItem(LAST_SESSION_KEY);
-  const activeClass = localStorage.getItem('current_class') || localStorage.getItem('currentDatabase') || '(none)';
-
-  console.log(`[SESSION-CHANGE] currentSid="${currentSid}", lastKnownSid="${lastSid}", activeClass="${activeClass}"`);
-
-  if (lastSid === null) {
-    // First ever visit — just record and continue
-    console.log('[SESSION-CHANGE] First visit — recording session, no wipe needed');
-    localStorage.setItem(LAST_SESSION_KEY, currentSid);
+    console.log('[SESSION-CHANGE] Session unchanged ✓');
     return false;
   }
 
-  if (lastSid !== currentSid) {
-    console.warn(
-      `[SESSION-CHANGE] ⚠️  Session changed! "${lastSid}" → "${currentSid}". ` +
-      'Wiping all personnel state snapshots.'
-    );
-    clearAllPersonnelState();
-    localStorage.setItem(LAST_SESSION_KEY, currentSid);
-    return true; // changed
-  }
+  async function initializePersonnelManager(sectionType = null) {
+    try {
+      const currentSid = getCurrentSessionId();
+      console.log('🟢 initializePersonnelManager called for:', sectionType || 'current',
+        '| session:', currentSid);
 
-  console.log('[SESSION-CHANGE] Session unchanged ✓');
-  return false; // no change
-}
-
-async function initializePersonnelManager(sectionType = null) {
-  try {
-    const currentSid = getCurrentSessionId();
-    console.log('🟢 initializePersonnelManager called for:', sectionType || 'current',
-      '| session:', currentSid);
-
-    // ── Session-change detection ──────────────────────────────────────────────
-    const sessionChanged = detectAndHandleSessionChange();
-    if (sessionChanged) {
-      console.log('[SESSION-CHANGE] State wiped — will load fresh page 1');
-    }
-
-    if (!window.personnelManager || !(window.personnelManager instanceof PersonnelManager)) {
-      console.log('🟢 Creating new PersonnelManager instance');
-      personnelManager = new PersonnelManager();
-      window.personnelManager = personnelManager;
-      await personnelManager.init();
-    } else {
-      console.log('🟢 Reusing existing PersonnelManager instance');
-      personnelManager = window.personnelManager;
-    }
-
-    // If session changed, skip all restoration logic and go straight to page 1
-    if (sessionChanged) {
-      await personnelManager.loadPaginatedData(sectionType || 'current', 1);
-      return;
-    }
-
-    // ── Returning from view/edit ──────────────────────────────────────────────
-    const isReturning = localStorage.getItem('navigatedFromCurrentPersonnel');
-    const savedPage   = localStorage.getItem('currentPersonnelPage');
-    const savedType   = localStorage.getItem('currentPersonnelType');
-
-    if (isReturning === 'true' && savedPage && savedType) {
-      console.log(`🟢 Returning from view/edit — restoring page ${savedPage} type="${savedType}"`);
-      localStorage.removeItem('navigatedFromCurrentPersonnel');
-      localStorage.removeItem('currentPersonnelPage');
-      localStorage.removeItem('currentPersonnelType');
-      await personnelManager.loadPersonnelData(savedType, parseInt(savedPage));
-      return;
-    }
-
-    // ── Restore normal pagination state (page > 1 only) ──────────────────────
-    const normalState = loadPersonnelState('personnel_pagination_current');
-    console.log('🟢 Normal pagination state:', normalState
-      ? `page=${normalState.page}, records=${normalState.data?.length}`
-      : 'none');
-
-    if (normalState?.isNormalView && normalState.page > 1) {
-      console.log(`🟢 Restoring normal pagination to page ${normalState.page}`);
-      await personnelManager.loadPersonnelData('current', normalState.page);
-      return;
-    }
-
-    // ── Restore filter state ──────────────────────────────────────────────────
-    const filterState = loadPersonnelState('personnel_filter_current');
-    console.log('🟢 Filter state:', filterState
-      ? `search="${filterState.search}" rank="${filterState.rank}" status="${filterState.status}"`
-      : 'none');
-
-    if (filterState && (filterState.search || filterState.rank || filterState.status)) {
-      console.log('🟢 Restoring filter state');
-      await personnelManager.loadPersonnelData('current', 1);
-      return;
-    }
-
-    // ── Default: fresh page 1 ─────────────────────────────────────────────────
-    console.log('🟢 No saved state — loading fresh page 1');
-    await personnelManager.loadPersonnelData(sectionType || 'current', 1);
-
-  } catch (error) {
-    console.error('Failed to initialize personnel manager:', error);
-  }
-}
-
-window.initializePersonnelManager = initializePersonnelManager;
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => initializePersonnelManager('current'));
-} else {
-  initializePersonnelManager('current');
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const modal = document.getElementById('employeeFilteredModal');
-  if (modal) {
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-        modal.classList.add('hidden');
-        if (window.personnelManager) window.personnelManager.pendingNavigationId = null;
+      const sessionChanged = detectAndHandleSessionChange();
+      if (sessionChanged) {
+        console.log('[SESSION-CHANGE] State wiped — will load fresh page 1');
       }
-    });
+
+      if (!window.personnelManager || !(window.personnelManager instanceof PersonnelManager)) {
+        console.log('🟢 Creating new PersonnelManager instance');
+        personnelManager = new PersonnelManager();
+        window.personnelManager = personnelManager;
+        await personnelManager.init();
+      } else {
+        console.log('🟢 Reusing existing PersonnelManager instance');
+        personnelManager = window.personnelManager;
+      }
+
+      if (sessionChanged) {
+        await personnelManager.loadPaginatedData(sectionType || 'current', 1);
+        return;
+      }
+
+      // ── Returning from view/edit ──────────────────────────────────────────────
+      const isReturning = localStorage.getItem('navigatedFromCurrentPersonnel');
+      const savedPage = localStorage.getItem('currentPersonnelPage');
+      const savedType = localStorage.getItem('currentPersonnelType');
+      const returnMode = localStorage.getItem('currentPersonnelReturnMode');
+
+      if (isReturning === 'true' && savedPage && savedType) {
+        console.log(`🟢 Returning from ${returnMode || 'view'} — page ${savedPage} type="${savedType}"`);
+        localStorage.removeItem('navigatedFromCurrentPersonnel');
+        localStorage.removeItem('currentPersonnelPage');
+        localStorage.removeItem('currentPersonnelType');
+        localStorage.removeItem('currentPersonnelReturnMode');
+
+        const page = parseInt(savedPage);
+        const hasFilters = personnelManager.hasActiveFilterState();
+
+        if (returnMode === 'edit' && hasFilters) {
+          // Restore filter UI and refetch live data from backend
+          await personnelManager.restoreFilterState(true);
+        } else if (returnMode === 'edit' && !hasFilters) {
+          // No filters — reload same page fresh
+          await personnelManager.loadPaginatedData(savedType, page);
+        } else {
+          // View mode — restore from snapshot as before
+          await personnelManager.loadPersonnelData(savedType, page);
+        }
+        return;
+      }
+
+      // ── Restore normal pagination state (page > 1 only) ──────────────────────
+      const normalState = loadPersonnelState('personnel_pagination_current');
+      console.log('🟢 Normal pagination state:', normalState
+        ? `page=${normalState.page}, records=${normalState.data?.length}`
+        : 'none');
+
+      if (normalState?.isNormalView && normalState.page > 1) {
+        console.log(`🟢 Restoring normal pagination to page ${normalState.page}`);
+        await personnelManager.loadPersonnelData('current', normalState.page);
+        return;
+      }
+
+      // ── Restore filter state ──────────────────────────────────────────────────
+      const filterState = loadPersonnelState('personnel_filter_current');
+      console.log('🟢 Filter state:', filterState
+        ? `search="${filterState.search}" rank="${filterState.rank}" status="${filterState.status}"`
+        : 'none');
+
+      if (filterState && (filterState.search || filterState.rank || filterState.status)) {
+        console.log('🟢 Restoring filter state');
+        await personnelManager.loadPersonnelData('current', 1);
+        return;
+      }
+
+      // ── Default: fresh page 1 ─────────────────────────────────────────────────
+      console.log('🟢 No saved state — loading fresh page 1');
+      await personnelManager.loadPersonnelData(sectionType || 'current', 1);
+
+    } catch (error) {
+      console.error('Failed to initialize personnel manager:', error);
+    }
   }
-});
+
+  window.initializePersonnelManager = initializePersonnelManager;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initializePersonnelManager('current'));
+  } else {
+    initializePersonnelManager('current');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('employeeFilteredModal');
+    if (modal) {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          modal.classList.add('hidden');
+          if (window.personnelManager) window.personnelManager.pendingNavigationId = null;
+        }
+      });
+    }
+  });
 </script>

@@ -132,7 +132,7 @@ class TaxReportController extends BaseReportController {
     titleCell.fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FF1F4E78' }
+      fgColor: { argb: 'FF14532D' }
     };
 
     // Period info
@@ -175,7 +175,7 @@ class TaxReportController extends BaseReportController {
       headerRow.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FF0070C0' }
+        fgColor: { argb: 'FF166534' }
       };
       headerRow.height = 25;
       headerRow.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -271,7 +271,7 @@ class TaxReportController extends BaseReportController {
       headerRow.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FF0070C0' }
+        fgColor: { argb: 'FF166534' }
       };
       headerRow.height = 25;
       headerRow.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -294,7 +294,7 @@ class TaxReportController extends BaseReportController {
         headerRow.fill = {
           type: 'pattern',
           pattern: 'solid',
-          fgColor: { argb: 'FF4472C4' }
+          fgColor: { argb: 'FF15803D' }
         };
         worksheet.mergeCells(headerRow.number, 1, headerRow.number, 13);
 
@@ -330,7 +330,7 @@ class TaxReportController extends BaseReportController {
           worksheet.getCell(`${col}${subtotalRow}`).fill = {
             type: 'pattern',
             pattern: 'solid',
-            fgColor: { argb: 'FFD9E1F2' }
+            fgColor: { argb: 'FFDCEFE2' }
           };
         });
       });
@@ -456,7 +456,7 @@ class TaxReportController extends BaseReportController {
 
   async getDatabaseNameFromRequest(req) {
     const currentDb = req.current_class;
-    if (!currentDb) return 'MILITARY';
+    if (!currentDb) return 'OFFICERS';
 
     const [classInfo] = await pool.query(
       'SELECT classname FROM py_payrollclass WHERE db_name = ?',
