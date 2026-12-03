@@ -30,18 +30,6 @@ exports.runUpdates = async (year, month, indicator, user, userId) => {
       [month, year]
     );
 
-    console.log('Running sp_extractrec_optimized...');
-    const [extractResult] = await connection.query(
-      `CALL sp_extractrec_optimized(?, ?, ?, ?)`, 
-      ['NAVY', indicator, 'Yes', user]
-    );
-    console.log(`Extraction completed`);
-
-    const [wkempCount] = await connection.query(
-      `SELECT COUNT(*) as count FROM py_wkemployees`
-    );
-    console.log(`Working employees: ${wkempCount[0].count}`);
-
     // Get from py_paysystem table
     const [systemConfig] = await pool.query(`
       SELECT comp_code, salaryscale 
@@ -51,6 +39,18 @@ exports.runUpdates = async (year, month, indicator, user, userId) => {
 
     const compcode = systemConfig[0]?.comp_code || 'NAVY';
     const salaryscale = systemConfig[0]?.salaryscale || 'Yes';
+
+    console.log('Running sp_extractrec_optimized...');
+    const [extractResult] = await connection.query(
+      `CALL sp_extractrec_optimized(?, ?, ?, ?)`, 
+      [compcode, indicator, 'Yes', user]
+    );
+    console.log(`Extraction completed`);
+
+    const [wkempCount] = await connection.query(
+      `SELECT COUNT(*) as count FROM py_wkemployees`
+    );
+    console.log(`Working employees: ${wkempCount[0].count}`);
 
     console.log(`Running py_update_payrollfiles... Company: ${compcode}, Salary  Scale: ${salaryscale}`);
     const [updateResult] = await connection.query(
