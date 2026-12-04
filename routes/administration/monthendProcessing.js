@@ -407,7 +407,6 @@ router.post('/process-yearend', verifyToken, async (req, res) => {
     }
     
     const companyName = companyRows[0].comp_name;
-    const isNavyCompany = companyName === 'NAVY';
     
     // Step 1: Get current period from py_stdrate
     const [periodRows] = await pool.query(
@@ -470,25 +469,7 @@ router.post('/process-yearend', verifyToken, async (req, res) => {
       
       console.log(`✅ Updated year from ${currentPeriod.year} to ${currentPeriod.year + 1}`);
       
-      // Step 6: Update hr_employees emolumentform (NAVY only)
-      let employeesUpdated = 0;
-      
-      if (isNavyCompany) {
-        console.log('📝 Updating emolumentform to "No" (NAVY company)...');
-        
-        const [updateResult] = await connection.query(
-          `UPDATE hr_employees 
-           SET emolumentform = 'No'
-           WHERE emolumentform IS NOT NULL OR emolumentform != 'No'`
-        );
-        
-        employeesUpdated = updateResult.affectedRows;
-        console.log(`✅ Updated ${employeesUpdated} employee records`);
-      } else {
-        console.log(`ℹ️  Skipping emolumentform update (Company: ${companyName}, not NAVY)`);
-      }
-      
-      // Step 7: Commit transaction
+      // Step 6: Commit transaction
       await connection.commit();
       
       console.log('✅ Year-end processing completed successfully');
@@ -499,8 +480,6 @@ router.post('/process-yearend', verifyToken, async (req, res) => {
         data: {
           year: year,
           newYear: currentPeriod.year + 1,
-          employeesUpdated: employeesUpdated,
-          emolumentFormUpdated: isNavyCompany,
           companyName: companyName,
           processedBy: userFullname,
           timestamp: new Date().toISOString()

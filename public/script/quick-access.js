@@ -332,12 +332,6 @@ class QuickAccessManager {
       },
 
       // Utilities
-      "emolument-form-processing": {
-        id: "emolument-form-processing",
-        label: "Emolument Form",
-        section: "emolument-form-processing",
-        title: "Emolument Form Processing",
-      },
       "database-backup": {
         id: "database-backup",
         label: "Payroll Class Backup",

@@ -32,8 +32,6 @@ class staffListingReportController extends BaseReportController {
         bankBranch: filterParams.bankBranch || filterParams.bank_branch,
         stateOfOrigin:
           filterParams.stateOfOrigin || filterParams.state_of_origin,
-        emolumentForm:
-          filterParams.emolumentForm || filterParams.emolument_form,
         rentSubsidy: filterParams.rentSubsidy || filterParams.rent_subsidy,
         taxed: filterParams.taxed,
       };
@@ -107,7 +105,6 @@ class staffListingReportController extends BaseReportController {
         { header: "Grade Type", key: "gradetype", width: 20 },
         { header: "PFA", key: "pfa", width: 15 },
         { header: "NSITF Code", key: "nsitf_code", width: 15 },
-        { header: "Emolument Form", key: "emolumentform", width: 15 },
         { header: "Age", key: "age", width: 8, align: "center" },
         {
           header: "Years of Service",
@@ -146,8 +143,6 @@ class staffListingReportController extends BaseReportController {
         appliedFilters.push(`Bank Branch: ${filters.bankBranch}`);
       if (filters.stateOfOrigin)
         appliedFilters.push(`State: ${filters.stateOfOrigin}`);
-      if (filters.emolumentForm)
-        appliedFilters.push(`Emolument Form: ${filters.emolumentForm}`);
       if (filters.rentSubsidy)
         appliedFilters.push(`Rent Subsidy: ${filters.rentSubsidy}`);
       if (filters.taxed) appliedFilters.push(`Taxed: ${filters.taxed}`);
@@ -250,8 +245,6 @@ class staffListingReportController extends BaseReportController {
         appliedFilters.push(`Bank Branch: ${filters.bankBranch}`);
       if (filters.stateOfOrigin)
         appliedFilters.push(`State: ${filters.stateOfOrigin}`);
-      if (filters.emolumentForm)
-        appliedFilters.push(`Emolument Form: ${filters.emolumentForm}`);
       if (filters.rentSubsidy)
         appliedFilters.push(`Rent Subsidy: ${filters.rentSubsidy}`);
       if (filters.taxed) appliedFilters.push(`Taxed: ${filters.taxed}`);
@@ -324,7 +317,6 @@ class staffListingReportController extends BaseReportController {
         states,
         rentSubsidy,
         taxedStatus,
-        emolumentForms,
       ] = await Promise.all([
         staffListingservice.getAvailableTitles(currentDb),
         staffListingservice.getAvailablePFAs(currentDb),
@@ -335,7 +327,6 @@ class staffListingReportController extends BaseReportController {
         staffListingservice.getAvailableStates(currentDb),
         staffListingservice.getAvailableRentSubsidy(currentDb),
         staffListingservice.getAvailableTaxedStatus(currentDb),
-        staffListingservice.getAvailableEmolumentForms(currentDb),
       ]);
 
       console.log("✅ Filter options loaded (Current Employees):", {
@@ -348,7 +339,6 @@ class staffListingReportController extends BaseReportController {
         states: states.length,
         rentSubsidy: rentSubsidy.length,
         taxedStatus: taxedStatus.length,
-        emolumentForms: emolumentForms.length,
       });
 
       // Check for empty filter options
@@ -362,7 +352,6 @@ class staffListingReportController extends BaseReportController {
       if (states.length === 0) warnings.push("states");
       if (rentSubsidy.length === 0) warnings.push("rentSubsidy");
       if (taxedStatus.length === 0) warnings.push("taxedStatus");
-      if (emolumentForms.length === 0) warnings.push("emolumentForms");
 
       if (warnings.length > 0) {
         console.log(
@@ -383,7 +372,6 @@ class staffListingReportController extends BaseReportController {
           states,
           rentSubsidy,
           taxedStatus,
-          emolumentForms,
         },
         warnings:
           warnings.length > 0

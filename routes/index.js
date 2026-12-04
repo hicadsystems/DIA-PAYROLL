@@ -122,38 +122,6 @@ function runInJobContext(fn) {
     : run();
 }
 
-// //emolument
-// //-- admin --
-// const emolumentAdminRoutes = require("../routes/user-dashboard/emolument/admin/admin.routes");
-// //-- roles --
-// const emolRolesRoutes = require("../routes/user-dashboard/emolument/admin/roles.routes");
-// //-- form view --
-// const formViewRoutes = require("../routes/user-dashboard/emolument/admin/form-view.routes");
-// //-- accept verified --
-// const acceptVerifiedRoutes = require("../routes/user-dashboard/emolument/admin/accept-verified.routes");
-// //-- audit --
-// const emolumentAuditRoutes = require("../routes/user-dashboard/emolument/audit/audit.routes");
-// //-- form --
-// const emolumentFormRoutes = require("../routes/user-dashboard/emolument/form/form.routes");
-// //-- system --
-// const emolumentSystemRoutes = require("../routes/user-dashboard/emolument/system/system.routes");
-// //-- ship --
-// const emolumentShipRoutes = require("../routes/user-dashboard/emolument/system/ships.routes");
-// //-- do --
-// const emolumentDoRoutes = require("../routes/user-dashboard/emolument/do/do.routes");
-// //-- fo --
-// const emolumentFoRoutes = require("../routes/user-dashboard/emolument/fo/fo.routes");
-// //-- cpo --
-// const emolumentCpoRoutes = require("../routes/user-dashboard/emolument/cpo/cpo.routes");
-// //-- reports --
-// const emolumentReportRoutes = require("../routes/user-dashboard/emolument/reports/reports.routes");
-// //-- documents --
-// const emolumentDocumentRoutes = require("../routes/user-dashboard/emolument/documents/documents.routes");
-// //-- tickets --
-// const emolumentTicketsRoutes = require("../routes/user-dashboard/emolument/tickets/tickets.routes");
-// //
-// //
-
 //file-upload-helper
 const salaryscaleuploadRoutes = require("./file-upload-helper/salaryscaleupload");
 const personnelUploadRoutes = require("./file-upload-helper/personnelUpload");
@@ -268,38 +236,6 @@ module.exports = (app) => {
       console.error("❌ Mail attachment cleanup failed:", err),
     );
   });
-
-  // //emolument
-  // //-- admin --
-  // app.use(
-  //   "/admin",
-  //   emolumentAdminRoutes,
-  //   emolRolesRoutes,
-  //   formViewRoutes,
-  //   acceptVerifiedRoutes,
-  // );
-  // //-- audit --
-  // app.use("/audit", emolumentAuditRoutes);
-  // //-- form --
-  // app.use("/form", emolumentFormRoutes);
-  // //-- system --
-  // app.use("/system/control", emolumentSystemRoutes);
-  // // require('../routes/user-dashboard/emolument/emolument.scheduler');
-  // //-- ships--
-  // app.use("/system", emolumentShipRoutes);
-  // //-- do --
-  // app.use("/do", emolumentDoRoutes);
-  // //-- fo --
-  // app.use("/fo", emolumentFoRoutes);
-  // //-- cpo --
-  // app.use("/cpo", emolumentCpoRoutes);
-  // //-- reports --
-  // app.use("/reports", emolumentReportRoutes);
-  // //-- documents --
-  // app.use("/documents", emolumentDocumentRoutes);
-  // //-- tickets --
-  // app.use("/tickets", emolumentTicketsRoutes);
-  // //
 
   //payslip
   app.use("/payslip", userPayslipRoutes);

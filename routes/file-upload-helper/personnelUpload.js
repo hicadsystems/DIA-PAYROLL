@@ -104,7 +104,6 @@ const FIELD_MAPPING = {
   Specialisation: "specialisation",
   "Job Title": "Jobtitle",
   Award: "award",
-  "Emolument Form": "emolumentform",
   "NHF Code": "NHFcode",
   "Bank Code": "Bankcode",
   "Internal A/C No": "InternalACNo",
@@ -112,7 +111,6 @@ const FIELD_MAPPING = {
   Country: "Country",
   "Accommodation Type": "accomm_type",
   "Rent Subsidy": "rent_subsidy",
-  "Emol. Form": "emolumentform",
 };
 
 // Helper: Convert Excel serial date to YYYYMMDD
@@ -462,7 +460,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     });
 
     // Add main header - Row 1 - Darker background
-    worksheet.mergeCells("A1:O1");
+    worksheet.mergeCells("A1:M1");
     const mainHeader = worksheet.getCell("A1");
     mainHeader.value = "DEFENCE INTELLIGENCE AGENCY";
     mainHeader.font = {
@@ -483,7 +481,7 @@ router.get("/batch-template", verifyToken, async (req, res) => {
     worksheet.getRow(1).height = 22;
 
     // Add sub header - Row 2 - Medium gray background
-    worksheet.mergeCells("A2:N2");
+    worksheet.mergeCells("A2:M2");
     const subHeader = worksheet.getCell("A2");
     subHeader.value = "ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY";
     subHeader.font = {
@@ -521,7 +519,6 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       "Seniority Date",
       "Salary Grade",
       "Salary Group",
-      "Emol. Form",
     ];
 
     const headerRow = worksheet.getRow(4);
@@ -568,7 +565,6 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       "01/01/2015", // Seniority Date
       "0101", // Salary Grade
       "AFSS2000", // Salary Group
-      "yes", // Emolument Form
     ];
 
     const dataRow = worksheet.getRow(5);
@@ -616,7 +612,6 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       { key: "seniorityDate", width: 13 },
       { key: "salaryGrade", width: 12 },
       { key: "salaryGroup", width: 13 },
-      { key: "emolumentForm", width: 14 },
     ];
 
     // Add data validation for specific columns
@@ -628,16 +623,6 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       showErrorMessage: true,
       errorTitle: "Invalid Sex",
       error: "Please select M or F",
-    };
-
-    // Emolument Form column (N)
-    worksheet.getCell("N5").dataValidation = {
-      type: "list",
-      allowBlank: true,
-      formulae: ['"yes,no"'],
-      showErrorMessage: true,
-      errorTitle: "Invalid Value",
-      error: "Please select yes or no",
     };
 
     // Add instructions/notes in a separate sheet
@@ -664,11 +649,10 @@ router.get("/batch-template", verifyToken, async (req, res) => {
       "2. Fill data starting from row 5",
       "3. Date format should be DD/MM/YYYY (e.g., 15/06/1985)",
       "4. Sex should be either M or F",
-      "5. Emolument Form should be either yes or no",
-      "6. Service Number format: NN followed by numbers (e.g., NN001)",
-      "7. All fields are required unless specified as optional",
-      "8. Bank Code must match valid bank codes in the system",
-      "9. Account Number should be 10 digits",
+      "5. Service Number format: NN followed by numbers (e.g., NN001)",
+      "6. All fields are required unless specified as optional",
+      "7. Bank Code must match valid bank codes in the system",
+      "8. Account Number should be 10 digits",
     ];
 
     instructions.forEach((instruction, index) => {

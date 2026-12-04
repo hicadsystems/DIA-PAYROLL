@@ -62,7 +62,6 @@ class OldPersonnelReportService {
           h.gradetype as gradetype_code,
           h.pfacode as pfa,
           h.NSITFcode as nsitf_code,
-          h.emolumentform,
           h.Birthdate as birth_date,
           h.DateEmpl as date_employed,
           h.datepmted as date_promoted,
@@ -301,11 +300,7 @@ class OldPersonnelReportService {
           
           -- Count by tax status
           SUM(CASE WHEN h.taxed = 'YES' THEN 1 ELSE 0 END) as taxed_yes,
-          SUM(CASE WHEN h.taxed = 'NO' THEN 1 ELSE 0 END) as taxed_no,
-          
-          -- Count by emolument form
-          SUM(CASE WHEN h.emolumentform = 'YES' THEN 1 ELSE 0 END) as emolumentform_yes,
-          SUM(CASE WHEN h.emolumentform = 'NO' THEN 1 ELSE 0 END) as emolumentform_no
+          SUM(CASE WHEN h.taxed = 'NO' THEN 1 ELSE 0 END) as taxed_no
           
         FROM hr_employees h
         WHERE ((h.exittype IS NOT NULL AND h.exittype <> '')

@@ -56,7 +56,7 @@
                 </svg>
                 <div>
                     <p class="text-sm text-yellow-800 font-medium">Important</p>
-                    <p class="text-sm text-yellow-700 mt-1">Year-end processing can only be done in January (Month 1) with previous period December (12). This will reset employee emolument forms.</p>
+                    <p class="text-sm text-yellow-700 mt-1">Year-end processing can only be done in January (Month 1) with previous period December (12).</p>
                 </div>
             </div>
         </div>
@@ -116,10 +116,6 @@
                   <div class="flex justify-between">
                       <span class="text-gray-600">Year:</span>
                       <span class="font-medium" id="summaryYear">-</span>
-                  </div>
-                  <div class="flex justify-between">
-                      <span class="text-gray-600">Employees Updated:</span>
-                      <span class="font-medium" id="summaryEmployees">-</span>
                   </div>
                   <div class="flex justify-between">
                       <span class="text-gray-600">Processed By:</span>
@@ -304,7 +300,6 @@
               <p><strong>Current Period:</strong> Month ${yearEndStatus.month}, Previous Period ${yearEndStatus.prevMonth}</p>
               <p class="text-yellow-700 mt-3">⚠️ This will:</p>
               <ul class="list-disc list-inside text-sm space-y-1 ml-2">
-                  <!--<li>Reset all employee emolument forms to "No"</li>-->
                   <li>Complete the annual cycle</li>
               </ul>
               <p class="text-red-600 font-medium mt-3">⛔ This action cannot be undone!</p>
@@ -326,7 +321,7 @@
           await new Promise(resolve => setTimeout(resolve, 500));
           updateProcessingStep(0, 'success', 'Period validation passed');
 
-          addProcessingStep('Resetting employee emolument forms...', 'processing');
+          addProcessingStep('Rolling over to the new year...', 'processing');
           updateOverallProgress(30);
 
           const result = await apiRequest(`${API_BASE}/process-yearend`, {
@@ -335,7 +330,7 @@
           });
 
           updateOverallProgress(70);
-          updateProcessingStep(1, 'success', `${result.data.employeesUpdated} employees updated`);
+          updateProcessingStep(1, 'success', `Moved to year ${result.data.newYear}`);
 
           addProcessingStep('Finalizing year-end processing...', 'processing');
           await new Promise(resolve => setTimeout(resolve, 300));
@@ -344,7 +339,6 @@
 
           showProcessingSummary({
               year: result.data.year,
-              employees: result.data.employeesUpdated,
               processedBy: result.data.processedBy
           });
 
@@ -447,7 +441,6 @@
 
   function showProcessingSummary(data) {
       document.getElementById('summaryYear').textContent = data.year;
-      document.getElementById('summaryEmployees').textContent = data.employees;
       document.getElementById('summaryProcessedBy').textContent = data.processedBy;
       
       document.getElementById('processingSummary').classList.remove('hidden');

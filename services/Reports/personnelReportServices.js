@@ -35,7 +35,6 @@ class PersonnelReportService {
       gradelevel,
       bankBranch,
       stateOfOrigin,
-      emolumentForm,
       rentSubsidy,
       taxed,
     } = filters;
@@ -62,7 +61,6 @@ class PersonnelReportService {
           h.gradetype as gradetype_code,
           h.pfacode as pfa,
           h.NSITFcode as nsitf_code,
-          h.emolumentform,
           h.Birthdate as birth_date,
           h.DateEmpl as date_employed,
           h.datepmted as date_promoted,
@@ -155,7 +153,6 @@ class PersonnelReportService {
           ${stateOfOrigin ? "AND h.StateofOrigin = ?" : ""}
           ${rentSubsidy ? "AND h.rent_subsidy = ?" : ""}
           ${taxed ? "AND h.taxed = ?" : ""}
-          ${emolumentForm ? "AND h.emolumentform = ?" : ""}
         ORDER BY h.Title, h.gradelevel DESC, h.Surname
       `;
 
@@ -169,7 +166,6 @@ class PersonnelReportService {
       if (stateOfOrigin) params.push(stateOfOrigin);
       if (rentSubsidy) params.push(rentSubsidy);
       if (taxed) params.push(taxed);
-      if (emolumentForm) params.push(emolumentForm);
 
       console.log("🔍 Executing query with params:", params);
 
@@ -188,7 +184,6 @@ class PersonnelReportService {
           stateOfOrigin: stateOfOrigin || "All",
           rentSubsidy: rentSubsidy || "All",
           taxed: taxed || "All",
-          emolumentForm: emolumentForm || "All",
         });
       } else {
         console.log("✅ Personnel Report - Records found:", rows.length);
@@ -218,7 +213,6 @@ class PersonnelReportService {
       gradelevel,
       bankBranch,
       stateOfOrigin,
-      emolumentForm,
       rentSubsidy,
       taxed,
     } = filters;
@@ -263,11 +257,7 @@ class PersonnelReportService {
           
           -- Count by tax status
           SUM(CASE WHEN h.taxed = 'YES' THEN 1 ELSE 0 END) as taxed_yes,
-          SUM(CASE WHEN h.taxed = 'NO' THEN 1 ELSE 0 END) as taxed_no,
-          
-          -- Count by emolument form
-          SUM(CASE WHEN h.emolumentform = 'YES' THEN 1 ELSE 0 END) as emolumentform_yes,
-          SUM(CASE WHEN h.emolumentform = 'NO' THEN 1 ELSE 0 END) as emolumentform_no
+          SUM(CASE WHEN h.taxed = 'NO' THEN 1 ELSE 0 END) as taxed_no
           
         FROM hr_employees h
         WHERE (h.exittype IS NULL OR h.exittype = '')
@@ -286,7 +276,6 @@ class PersonnelReportService {
           ${stateOfOrigin ? "AND h.StateofOrigin = ?" : ""}
           ${rentSubsidy ? "AND h.rent_subsidy = ?" : ""}
           ${taxed ? "AND h.taxed = ?" : ""}
-          ${emolumentForm ? "AND h.emolumentform = ?" : ""}
       `;
 
       const params = [payrollClass];
@@ -299,7 +288,6 @@ class PersonnelReportService {
       if (stateOfOrigin) params.push(stateOfOrigin);
       if (rentSubsidy) params.push(rentSubsidy);
       if (taxed) params.push(taxed);
-      if (emolumentForm) params.push(emolumentForm);
 
       const [rows] = await pool.query(query, params);
 
@@ -587,38 +575,6 @@ class PersonnelReportService {
       return rows;
     } catch (error) {
       console.error("Error in getAvailableTaxedStatus:", error);
-      throw error;
-    }
-  }
-
-  // ========================================================================
-  // GET FILTER OPTIONS - Emolument Forms
-  // ========================================================================
-  async getAvailableEmolumentForms(currentDb) {
-    try {
-      const payrollClass = await this.getPayrollClassFromDb(currentDb);
-
-      const query = `
-        SELECT DISTINCT 
-          emolumentform as code,
-          CASE 
-            WHEN emolumentform = 'YES' THEN 'Yes - With Emolument Form'
-            WHEN emolumentform = 'NO' THEN 'No - Without Emolument Form'
-            ELSE emolumentform
-          END as description
-        FROM hr_employees
-        WHERE emolumentform IS NOT NULL AND emolumentform != ''
-          AND payrollclass = ?
-          AND (LENGTH(IFNULL(DateLeft, '')) = 0 
-            OR (LENGTH(IFNULL(DateLeft, '')) = 8 AND STR_TO_DATE(DateLeft, '%Y%m%d') > CURDATE()))
-          AND LENGTH(IFNULL(exittype, '')) = 0
-        ORDER BY emolumentform DESC
-      `;
-
-      const [rows] = await pool.query(query, [payrollClass]);
-      return rows;
-    } catch (error) {
-      console.error("Error in getAvailableEmolumentForms:", error);
       throw error;
     }
   }

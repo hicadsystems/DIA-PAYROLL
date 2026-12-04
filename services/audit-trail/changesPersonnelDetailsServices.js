@@ -57,7 +57,7 @@ class EmployeeChangeHistoryService {
       'entry_mode', 'Status', 'datepmted', 'dateconfirmed', 'taxed', 'gradelevel',
       'gradetype', 'entitlement', 'town', 'nok_relation', 'specialisation', 'accomm_type',
       'qual_allow', 'sp_qual_allow', 'rent_subsidy', 'instruction_allow', 'command_allow',
-      'award', 'payrollclass', 'email', 'pfacode', 'state', 'emolumentform', 'exittype'
+      'award', 'payrollclass', 'email', 'pfacode', 'state', 'exittype'
     ];
   }
 

@@ -158,7 +158,6 @@ function getParentKey(childKey) {
     "title": "reference-tables",
 
     // Utilities menu items
-    "emolument-form-processing": "utilities",
     "database-backup": "utilities",
     "database-restore": "utilities",
 

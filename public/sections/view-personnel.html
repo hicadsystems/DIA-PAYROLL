@@ -566,7 +566,6 @@ class ViewPersonnelManager {
                 <h4 class="${sectionTitleClass.replace('text-xl font-bold', 'text-lg font-semibold')}">Other Details</h4>
                 <dl>
                     <div class="${detailItemClass}"><dt class="${dtClass}">Payroll Class:</dt><dd class="${ddClass}">${this.escape(this.resolveName(emp.payrollclass, 'payrollclass'))}</dd></div>
-                    <div class="${detailItemClass}"><dt class="${dtClass}">Emolument Form?</dt><dd class="${ddClass}">${this.escape(emp.emolumentform || 'N/A')}</dd></div>
                     <div class="${detailItemClass}"><dt class="${dtClass}">Job Title:</dt><dd class="${ddClass}">${this.escape(emp.Jobtitle || 'N/A')}</dd></div>                      
                     <div class="${detailItemClass}"><dt class="${dtClass}">NHF Code:</dt><dd class="${ddClass}">${this.escape(emp.NHFcode || 'N/A')}</dd></div>
                     <div class="${detailItemClass}"><dt class="${dtClass}">Award:</dt><dd class="${ddClass}">${this.escape(emp.award || 'N/A')}</dd></div>

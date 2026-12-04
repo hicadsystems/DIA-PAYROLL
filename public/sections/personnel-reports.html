@@ -79,9 +79,7 @@
           class="text-green-600 w-4 h-4"><span class="ml-2 font-medium">By Bank Branch</span></label>
       <label class="flex items-center cursor-pointer"><input type="radio" name="personnelScope" value="state"
           class="text-green-600 w-4 h-4"><span class="ml-2 font-medium">By State</span></label>
-      <!-- Hidden: Emolument Form, Rent Subsidy, Tax Status
-      <label class="flex items-center cursor-pointer"><input type="radio" name="personnelScope" value="emolument"
-          class="text-green-600 w-4 h-4"><span class="ml-2 font-medium">Emolument Form</span></label>
+      <!-- Hidden: Rent Subsidy, Tax Status
       <label class="flex items-center cursor-pointer"><input type="radio" name="personnelScope" value="rent"
           class="text-green-600 w-4 h-4"><span class="ml-2 font-medium">Rent Subsidy</span></label>
       <label class="flex items-center cursor-pointer"><input type="radio" name="personnelScope" value="taxed"
@@ -161,17 +159,6 @@
               class="fas fa-map text-teal-600 mr-2"></i>Select State of Origin</label><select id="stateSelect"
             class="w-full border border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
             <option value="">-- Choose State --</option>
-          </select></div>
-        <div class="exportFormatSection"></div>
-      </div>
-    </div>
-    <div id="emolumentWrapper" class="hidden border border-yellow-500 p-4 rounded-lg">
-      <div class="grid md:grid-cols-2 gap-4 items-end">
-        <div><label class="block text-sm font-medium text-gray-900 mb-2"><i
-              class="fas fa-file-invoice text-yellow-600 mr-2"></i>Emolument Form Status</label><select
-            id="emolumentSelect"
-            class="w-full border border-slate-600 rounded-lg px-3 py-2 focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500">
-            <option value="">-- Choose Status --</option>
           </select></div>
         <div class="exportFormatSection"></div>
       </div>
@@ -296,7 +283,6 @@
     gradelevel: document.getElementById("gradelevelWrapper"),
     bank: document.getElementById("bankWrapper"),
     state: document.getElementById("stateWrapper"),
-    emolument: document.getElementById("emolumentWrapper"),
     rent: document.getElementById("rentWrapper"),
     taxed: document.getElementById("taxedWrapper"),
     oldemployees: document.getElementById("oldemployeesWrapper")
@@ -322,7 +308,6 @@
     gradelevel: document.getElementById("gradelevelSelect"),
     bank: document.getElementById("bankSelect"),
     state: document.getElementById("stateSelect"),
-    emolument: document.getElementById("emolumentSelect"),
     rent: document.getElementById("rentSelect"),
     taxed: document.getElementById("taxedSelect"),
     oldemployees: document.getElementById("oldemployeesSelect")
@@ -355,7 +340,6 @@
         populateDropdown(selects.gradelevel, filterOptions.gradeLevels);
         populateDropdown(selects.bank, filterOptions.bankBranches);
         populateDropdown(selects.state, filterOptions.states);
-        populateDropdown(selects.emolument, filterOptions.emolumentForms);
         populateDropdown(selects.rent, filterOptions.rentSubsidy);
         populateDropdown(selects.taxed, filterOptions.taxedStatus);
         populateDropdown(selects.oldemployees, filterOptions.oldEmployeesOptions);
@@ -426,7 +410,7 @@
     if (selectedScope !== 'all') {
       const filterValue = selects[selectedScope]?.value;
       if (!filterValue) return showPersonnelModal("Validation Error", "Please select a value for the chosen filter!", true);
-      const paramMap = { rank: 'title', location: 'location', pfa: 'pfa', gradetype: 'gradetype', gradelevel: 'gradelevel', bank: 'bankBranch', state: 'stateOfOrigin', emolument: 'emolumentForm', rent: 'rentSubsidy', taxed: 'taxed' };
+      const paramMap = { rank: 'title', location: 'location', pfa: 'pfa', gradetype: 'gradetype', gradelevel: 'gradelevel', bank: 'bankBranch', state: 'stateOfOrigin', rent: 'rentSubsidy', taxed: 'taxed' };
       queryParams += `&${paramMap[selectedScope]}=${encodeURIComponent(filterValue)}`;
     }
 

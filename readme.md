@@ -41,8 +41,7 @@ PHASE 3: PAYROLL CALCULATION (Month-End Day 1)
 3. EXTRACT EMPLOYEES (py_extractrec)
    ├─ Filters active employees based on:
    │  ├─ payrollclass (Officers vs Men)
-   │  ├─ dateleft is null or > current period
-   │  └─ emolumentform='Yes' (for NAVY)
+   │  └─ dateleft is null or > current period
    └─ Creates: py_wkemployees (working table)
 
 4. UPDATE PAYROLL FILES (py_update_payrollfiles)
