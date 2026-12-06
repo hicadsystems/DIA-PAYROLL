@@ -1,7 +1,7 @@
 <!-- Running Cost: Operational Details (register of monthly expenses) -->
 <div class="p-6">
   <div class="flex justify-between items-center mb-4 border-b border-gray-200 pb-3">
-    <h3 class="text-lg font-bold text-green-700">Running Cost &mdash; Operational Details</h3>
+    <h3 class="text-lg font-bold text-green-700">Record and maintain the monthly running cost expenses</h3>
     <div class="flex gap-2">
       <button id="rcNewBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">+ Add New</button>
       <button id="rcPrintXlsBtn" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
@@ -80,6 +80,23 @@
       <tbody id="rcTable"></tbody>
     </table>
   </div>
+  <div class="mt-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">
+      Showing <span id="rcPgStart">0</span> to <span id="rcPgEnd">0</span> of
+      <span id="rcPgTotalRecords">0</span> records
+    </div>
+    <div class="flex items-center space-x-2">
+      <select id="rcPgPerPage" class="border border-gray-300 rounded px-2 py-1 text-sm">
+        <option value="10">10 per page</option>
+        <option value="25">25 per page</option>
+        <option value="50">50 per page</option>
+        <option value="100">100 per page</option>
+      </select>
+      <button id="rcPgPrev" class="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 disabled:opacity-50">Previous</button>
+      <span class="text-sm">Page <span id="rcPgPage">1</span> of <span id="rcPgPages">1</span></span>
+      <button id="rcPgNext" class="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 disabled:opacity-50">Next</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -87,6 +104,31 @@
     const auth = window.authService;
     const API = "/runningcost";
     const $ = (id) => document.getElementById(id);
+
+    // Pagination (same controls as the other list pages)
+    function makePager(p, draw) {
+      const st = { page: 1, size: 10 };
+      const el = (s) => document.getElementById(p + s);
+      el("PerPage").addEventListener("change", () => { st.size = Number(el("PerPage").value) || 10; st.page = 1; draw(); });
+      el("Prev").addEventListener("click", () => { if (st.page > 1) { st.page--; draw(); } });
+      el("Next").addEventListener("click", () => { st.page++; draw(); });
+      return {
+        reset() { st.page = 1; },
+        slice(list) {
+          const pages = Math.max(1, Math.ceil(list.length / st.size));
+          if (st.page > pages) st.page = pages;
+          const start = (st.page - 1) * st.size;
+          el("Start").textContent = list.length ? start + 1 : 0;
+          el("End").textContent = Math.min(start + st.size, list.length);
+          el("TotalRecords").textContent = list.length;
+          el("Page").textContent = st.page;
+          el("Pages").textContent = pages;
+          el("Prev").disabled = st.page <= 1;
+          el("Next").disabled = st.page >= pages;
+          return list.slice(start, start + st.size);
+        },
+      };
+    }
     const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const money = (n) => Number(n || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -94,6 +136,7 @@
     let records = [];
     let branches = [];
     let editing = null;
+    const pager = makePager("rcPg", () => render());
 
     function message(text, ok) {
       const m = $("rcMsg");
@@ -145,8 +188,9 @@
       const q = $("rcSearch").value.trim().toLowerCase();
       const shown = records.filter((r) => !q || [r.opnumb, r.opdesc, r.bankname, r.opbank, r.branchname, r.opacno, r.locdesc, r.opremark]
         .some((v) => String(v || "").toLowerCase().includes(q)));
-      $("rcTable").innerHTML = shown.length
-        ? shown.map((r) => `
+      const page = pager.slice(shown);
+      $("rcTable").innerHTML = page.length
+        ? page.map((r) => `
           <tr class="border-t ${r.exitdate ? "text-gray-400" : ""}">
             <td class="px-3 py-2">${esc(r.opnumb)}</td>
             <td class="px-3 py-2">${esc(r.opdesc)}</td>
@@ -195,7 +239,7 @@
     $("rcNewBtn").addEventListener("click", () => openForm(null));
     $("rcCancelBtn").addEventListener("click", closeForm);
     $("rcBank").addEventListener("change", () => fillBranches($("rcBank").value));
-    $("rcSearch").addEventListener("input", render);
+    $("rcSearch").addEventListener("input", () => { pager.reset(); render(); });
     $("rcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const body = {

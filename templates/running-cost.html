@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <!-- Running Cost reports (register, bank/cash schedules, variance).
+         Same layout as the other reports (see salary-variance.html). -->
+    <style>
+      @page {
+        size: A4;
+        margin: 5mm;
+        background-color: #f7fbf8;
+      }
+      body {
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 9pt;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url("{{{logoDataUrl}}}");
+        background-size: auto 100%;
+        background-repeat: no-repeat;
+        background-position: center center;
+        opacity: 0.02;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .header-wrapper {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 8px;
+        border-bottom: 2px solid #1a1a1a;
+        padding-bottom: 5px;
+      }
+
+      .className {
+        flex-shrink: 0;
+        margin-right: 20px;
+        align-self: center;
+        font-size: 9pt;
+      }
+
+      .header {
+        flex-grow: 1;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 14pt;
+        font-weight: bold;
+        margin-bottom: 2px;
+        letter-spacing: 1.5px;
+        color: #166534;
+        font-family: "Libre Baskerville", Georgia, serif;
+      }
+
+      .header h2 {
+        font-size: 10pt;
+        font-weight: normal;
+        margin-top: 2px;
+        color: #4a4a4a;
+        font-family: "Libre Baskerville", Georgia, serif;
+      }
+
+      .header-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 10px 0;
+        font-size: 9pt;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 8px;
+        table-layout: fixed;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      tr {
+        page-break-inside: avoid;
+      }
+
+      th {
+        color: #166534;
+        padding: 8px 4px;
+        text-align: left;
+        font-weight: bold;
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border-bottom: 1px solid #166534;
+      }
+
+      td {
+        padding: 6px 4px;
+        border: none;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+      }
+
+      .text-right {
+        text-align: right;
+      }
+
+      .currency {
+        font-family: "Courier New", monospace;
+        text-align: right;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+
+      .negative {
+        color: #dc143c;
+        font-weight: bold;
+      }
+
+      .group-row td {
+        color: #166534;
+        padding: 10px 6px;
+        font-weight: bold;
+        font-size: 9px;
+        border-top: 0.5px solid #166534;
+        border-bottom: 0.5px solid #166534;
+      }
+
+      .subtotal-row td {
+        font-weight: bold;
+        background-color: #f3f4f6;
+        border-top: 1px solid #d1d5db;
+        border-bottom: 1px solid #d1d5db;
+      }
+
+      .total-row td {
+        font-weight: bold;
+        color: #166534;
+        border-top: 1.5px solid #166534;
+        border-bottom: 1.5px solid #166534;
+        padding: 8px 4px;
+      }
+
+      .footer {
+        padding-top: 10px;
+        border-top: 0.5px solid #1a1a1a;
+        text-align: center;
+        font-size: 8pt;
+        color: #64748b;
+        margin-top: 20px;
+      }
+
+      @media print {
+        body {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header-wrapper">
+      <div class="className">{{className}}</div>
+      <div class="header">
+        <h1>DEFENCE INTELLIGENCE AGENCY</h1>
+        <h2>ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY</h2>
+      </div>
+    </div>
+
+    <div class="header-info">
+      <div class="left">
+        <strong>{{title}}</strong>
+      </div>
+      <div class="center">
+        <span>PRODUCED ON</span>
+        <strong>{{formatDate reportDate}}</strong>
+        <span>AT</span>
+        <strong>{{formatTime reportDate}}</strong>
+      </div>
+      <div class="right">
+        <strong>{{subtitle}}</strong>
+      </div>
+    </div>
+
+    <table>
+      <colgroup>
+        {{#each columns}}
+        <col style="width: {{this.width}}%" />
+        {{/each}}
+      </colgroup>
+      <thead>
+        <tr>
+          {{#each columns}}
+          <th{{#if this.right}} class="text-right"{{/if}}>{{this.header}}</th>
+          {{/each}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each groups}}
+        {{#if this.title}}
+        <tr class="group-row">
+          <td colspan="{{../colspan}}">{{this.title}}</td>
+        </tr>
+        {{/if}}
+        {{#each this.rows}}
+        <tr>
+          {{#each this}}
+          <td class="{{this.cls}}">{{this.v}}</td>
+          {{/each}}
+        </tr>
+        {{/each}}
+        {{#if this.subtotal}}
+        <tr class="subtotal-row">
+          {{#each this.subtotal}}
+          <td class="{{this.cls}}"{{#if this.span}} colspan="{{this.span}}"{{/if}}>{{this.v}}</td>
+          {{/each}}
+        </tr>
+        {{/if}}
+        {{/each}}
+        {{#if grandTotal}}
+        <tr class="total-row">
+          {{#each grandTotal}}
+          <td class="{{this.cls}}"{{#if this.span}} colspan="{{this.span}}"{{/if}}>{{this.v}}</td>
+          {{/each}}
+        </tr>
+        {{/if}}
+      </tbody>
+    </table>
+
+    <div class="footer">
+      <p>All rights reserved &#xA9; Hicad Systems Limited.</p>
+    </div>
+  </body>
+</html>
