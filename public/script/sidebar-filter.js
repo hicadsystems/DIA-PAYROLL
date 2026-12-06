@@ -4,11 +4,22 @@
 
 // Global variable to store user's accessible menus
 let userAccessibleMenus = [];
+// Running Cost menu: only in the Running Cost class (asked once per page load;
+// the first call also adds the Running Cost menu entries if they are missing)
+let runningCostClass = false;
 
 // Fetch user's accessible menus on page load
 async function loadUserMenuPermissions() {
   try {
     const token = localStorage.getItem("token");
+    try {
+      const rc = await fetch("runningcost/context", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      runningCostClass = rc.ok && (await rc.json()).runningCostClass === true;
+    } catch (e) {
+      runningCostClass = false;
+    }
     const res = await fetch("roles/my-menus", {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -86,6 +97,9 @@ function filterSidebarMenus() {
       menuLi.style.display = "none";
     }
   });
+
+  const runningCostLi = sidebar.querySelector('li[data-menu="running-cost"]');
+  if (runningCostLi && !runningCostClass) runningCostLi.style.display = "none";
 
   // Special handling for dashboard (always visible or based on permission)
   const dashboardLi = sidebar.querySelector("li:not([data-menu])");
@@ -192,6 +206,12 @@ function getParentKey(childKey) {
     "overpayment": "audit-trail",
     "duplicate-account-number": "audit-trail",
     "outof-range-payments": "audit-trail",
+
+    // Running Cost menu items
+    "running-cost-register": "running-cost",
+    "running-cost-generate": "running-cost",
+    "running-cost-reports": "running-cost",
+    "running-cost-variance": "running-cost",
   };
 
   return menuHierarchy[childKey] || null;

@@ -1,0 +1,129 @@
+<!-- Running Cost: Monthly Variance -->
+<div class="p-6">
+  <div class="flex justify-between items-center mb-4 border-b border-gray-200 pb-3">
+    <h3 class="text-lg font-bold text-green-700">Running Cost &mdash; Monthly Variance</h3>
+  </div>
+
+  <div id="rvMsg" class="hidden mb-4 px-4 py-2 rounded border"></div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Year <span class="text-red-500">*</span></label>
+      <input id="rvYear" type="number" min="1990" max="2200" class="w-full border border-gray-300 rounded px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Month <span class="text-red-500">*</span></label>
+      <select id="rvMonth" class="w-full border border-gray-300 rounded px-3 py-2"></select>
+    </div>
+    <div class="md:col-span-2 flex flex-wrap gap-2">
+      <button id="rvViewBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">View</button>
+      <button id="rvXlsBtn" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
+        <i class="fas fa-file-excel mr-2"></i>Print (Excel)
+      </button>
+      <button id="rvPdfBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        <i class="fas fa-file-pdf mr-2"></i>Print (PDF)
+      </button>
+    </div>
+  </div>
+  <p class="text-sm text-gray-600 mb-4">Each expense in the month against the month before (both must have been generated).</p>
+
+  <div id="rvResult" class="hidden">
+    <div class="mb-2 font-semibold text-gray-700" id="rvTitle"></div>
+    <div class="overflow-x-auto border rounded">
+      <table class="min-w-full text-sm">
+        <thead class="bg-green-700 text-white">
+          <tr>
+            <th class="px-3 py-2 text-left">Ref. Number</th>
+            <th class="px-3 py-2 text-left">Description</th>
+            <th class="px-3 py-2 text-left">Type</th>
+            <th class="px-3 py-2 text-right">Current Amount</th>
+            <th class="px-3 py-2 text-right">Previous Amount</th>
+            <th class="px-3 py-2 text-right">Difference</th>
+          </tr>
+        </thead>
+        <tbody id="rvTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const auth = window.authService;
+    const API = "/runningcost";
+    const $ = (id) => document.getElementById(id);
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const money = (n) => Number(n || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function message(text) {
+      const m = $("rvMsg");
+      m.textContent = text;
+      m.className = "mb-4 px-4 py-2 rounded border bg-red-50 border-red-500 text-red-700";
+    }
+    function query() {
+      if (!$("rvYear").value) { message("Year must be supplied"); return null; }
+      if (!$("rvMonth").value) { message("Month must be supplied"); return null; }
+      $("rvMsg").classList.add("hidden");
+      return `year=${encodeURIComponent($("rvYear").value)}&month=${encodeURIComponent($("rvMonth").value)}`;
+    }
+
+    $("rvViewBtn").addEventListener("click", async () => {
+      const q = query();
+      if (!q) return;
+      const res = await auth.fetchWithAuth(`${API}/variance?${q}`, { headers: headers() });
+      let d = {};
+      try { d = await res.json(); } catch {}
+      if (!res.ok || !d.success) return message(d.message || "Could not load the variance");
+      $("rvResult").classList.remove("hidden");
+      $("rvTitle").textContent = `${d.label} against ${d.previous}`;
+      const t = d.totals || {};
+      $("rvTable").innerHTML = (d.data.length
+        ? d.data.map((r) => `<tr class="border-t ${r.difference ? "" : "text-gray-500"}">
+            <td class="px-3 py-2">${esc(r.opcode)}</td><td class="px-3 py-2">${esc(r.opdesc)}</td><td class="px-3 py-2">${esc(r.type)}</td>
+            <td class="px-3 py-2 text-right">${money(r.current)}</td><td class="px-3 py-2 text-right">${money(r.previous)}</td>
+            <td class="px-3 py-2 text-right font-semibold">${money(r.difference)}</td></tr>`).join("")
+        : '<tr><td colspan="6" class="px-3 py-4 text-center text-gray-500">No data for these months</td></tr>') +
+        (d.data.length ? `<tr class="border-t font-bold bg-green-50"><td class="px-3 py-2" colspan="3">TOTAL</td>
+            <td class="px-3 py-2 text-right">${money(t.current)}</td><td class="px-3 py-2 text-right">${money(t.previous)}</td>
+            <td class="px-3 py-2 text-right">${money(t.difference)}</td></tr>` : "");
+    });
+    async function download(format) {
+      const q = query();
+      if (!q) return;
+      try {
+        const res = await auth.fetchWithAuth(`${API}/variance?${q}&format=${format}`, { headers: headers() });
+        if (!res.ok) {
+          let m = "Could not produce the variance";
+          try { m = (await res.json()).message || m; } catch {}
+          throw new Error(m);
+        }
+        const blob = await res.blob();
+        const name = (/filename=([^;]+)/.exec(res.headers.get("Content-Disposition") || "") || [])[1];
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (name || `running_cost_variance.${format === "pdf" ? "pdf" : "xlsx"}`).trim();
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      } catch (err) {
+        message(err.message);
+      }
+    }
+    $("rvXlsBtn").addEventListener("click", () => download("excel"));
+    $("rvPdfBtn").addEventListener("click", () => download("pdf"));
+
+    (async () => {
+      $("rvMonth").innerHTML = '<option value="">Select month...</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+      let p = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+      try {
+        const res = await auth.fetchWithAuth(`${API}/context`, { headers: headers() });
+        const d = await res.json();
+        if (d && d.period) p = d.period;
+      } catch {}
+      $("rvYear").value = p.year;
+      $("rvMonth").value = String(p.month);
+    })();
+  })();
+</script>
