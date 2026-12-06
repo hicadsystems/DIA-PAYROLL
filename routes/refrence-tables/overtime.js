@@ -1,5 +1,6 @@
 const express = require('express');
 const pool = require('../../config/db'); // mysql2 pool
+const { classHasTable } = require("../../lib/classTables");
 const verifyToken = require('../../middware/authentication');
 const router = express.Router();
 
@@ -156,6 +157,8 @@ router.post('/status', verifyToken, async (req, res) => {
 // Get BT05
 router.get('/status-payroll', verifyToken, async (req, res) => {
   try {
+    // a class without payroll tables (Running Cost) has no payroll status
+    if (!(await classHasTable(req.current_class, "py_stdrate"))) return res.json({});
     const [rows] = await pool.query("SELECT * FROM py_stdrate WHERE type = 'BT05' LIMIT 1");
     res.json(rows[0] || {});
   } catch (err) {

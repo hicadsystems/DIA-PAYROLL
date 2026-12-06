@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../../config/db'); // mysql2 pool
 const verifyToken = require('../../middware/authentication');
+const { classHasTable } = require('../../lib/classTables');
 
 // ========================================================================
 // HELPER: Get Payroll Class from Current Database
@@ -67,7 +68,7 @@ router.get('/total-personnels', verifyToken, async (req, res) => {
 router.get('/payroll-period', verifyToken, async (req, res) => {
   try {
     const userId = req.user_id;
-    const currentClass = req.current_class;
+    let currentClass = req.current_class;
     
     if (!currentClass) {
       return res.status(400).json({ 
@@ -76,8 +77,11 @@ router.get('/payroll-period', verifyToken, async (req, res) => {
       });
     }
     
+    // A class without payroll tables (Running Cost) shows the main payroll's period
+    if (!(await classHasTable(currentClass, 'py_stdrate'))) currentClass = pool.getMasterDb();
+
     const [rows] = await pool.query(
-      `SELECT ord AS year, mth AS month FROM ${currentClass}.py_stdrate WHERE type = 'BT05' LIMIT 1`
+      `SELECT ord AS year, mth AS month FROM \`${currentClass}\`.py_stdrate WHERE type = 'BT05' LIMIT 1`
     );
     
     if (rows.length === 0) {
@@ -108,6 +112,11 @@ router.get('/nominal-processed', verifyToken, async (req, res) => {
 
     if (!currentClass) {
       return res.status(400).json({ success: false, error: 'No active payroll class' });
+    }
+
+    // A class without payroll tables (Running Cost) processes no nominal roll
+    if (!(await classHasTable(currentClass, 'py_stdrate'))) {
+      return res.json({ success: false, notPayroll: true, error: 'Not a payroll class' });
     }
 
     // Get BT05 config (sun, ord, mth, pmth)
