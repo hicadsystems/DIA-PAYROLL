@@ -26,6 +26,7 @@ const verifyToken = require("../../middware/authentication");
 const { requireAdminMenu, adminAccess } = require("../../middware/adminAuth");
 const { getConfig } = require("../../config/db-config");
 const superAdmin = require("../../lib/superAdmin");
+const { classHasTable } = require("../../lib/classTables");
 const path = require("path");
 const BaseReportController = require("../../controllers/Reports/reportsFallbackController");
 const { GenericExcelExporter } = require("../../controllers/helpers/excel");
@@ -81,9 +82,13 @@ function parsePeriod(src) {
   };
 }
 
-async function currentPeriod() {
+// The month in progress: the class's own payroll month, or (the Running Cost
+// class has no payroll tables) the main payroll's.
+async function currentPeriod(req) {
   try {
-    const [rows] = await pool.query("SELECT ord, mth FROM py_stdrate WHERE type = 'BT05' LIMIT 1");
+    const own = !req || (await classHasTable(req.current_class, "py_stdrate"));
+    const table = own ? "py_stdrate" : `\`${pool.getMasterDb()}\`.py_stdrate`;
+    const [rows] = await pool.query(`SELECT ord, mth FROM ${table} WHERE type = 'BT05' LIMIT 1`);
     if (rows.length && parsePeriod({ year: rows[0].ord, month: rows[0].mth })) {
       return { year: parseInt(rows[0].ord, 10), month: parseInt(rows[0].mth, 10) };
     }
@@ -186,7 +191,7 @@ router.get("/context", verifyToken, async (req, res) => {
       success: true,
       runningCostClass: !rcDb || inClass,
       runningCostOnly: inClass,
-      period: await currentPeriod(),
+      period: await currentPeriod(req),
     });
   } catch (err) {
     console.error("❌ Running Cost context:", err.message);
