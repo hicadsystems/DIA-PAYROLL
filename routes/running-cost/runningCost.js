@@ -170,16 +170,20 @@ async function ensureSetup() {
   return run;
 }
 
-// Whether this login is the Running Cost class (the sidebar shows the menu
-// only there). With no Running Cost database configured it is shown anywhere.
+// Whether this login is the Running Cost class. As in the legacy system the
+// menu shows only there, and that class shows no payroll menus
+// (runningCostOnly). With no Running Cost database configured the menu is
+// shown in every class and nothing else is hidden.
 router.get("/context", verifyToken, async (req, res) => {
   try {
     await ensureSetup().catch(() => {});
     const cfg = await getConfig();
     const rcDb = cfg && cfg.databases ? cfg.databases["Running Cost"] : null;
+    const inClass = !!rcDb && String(req.current_class || "").toLowerCase() === String(rcDb).toLowerCase();
     res.json({
       success: true,
-      runningCostClass: !rcDb || String(req.current_class || "").toLowerCase() === String(rcDb).toLowerCase(),
+      runningCostClass: !rcDb || inClass,
+      runningCostOnly: inClass,
       period: await currentPeriod(),
     });
   } catch (err) {

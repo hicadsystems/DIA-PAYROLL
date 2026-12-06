@@ -7,6 +7,14 @@ let userAccessibleMenus = [];
 // Running Cost menu: only in the Running Cost class (asked once per page load;
 // the first call also adds the Running Cost menu entries if they are missing)
 let runningCostClass = false;
+let runningCostOnly = false;
+// What the Running Cost class shows besides Running Cost: it is not a payroll,
+// so only switching class, users and roles, company profile and backups.
+const RUNNING_COST_CLASS_ITEMS = new Set([
+  "administration", "role-management", "create-user", "control-user",
+  "switch-payroll-class", "company-profile",
+  "utilities", "database-backup", "database-restore",
+]);
 
 // Fetch user's accessible menus on page load
 async function loadUserMenuPermissions() {
@@ -16,9 +24,12 @@ async function loadUserMenuPermissions() {
       const rc = await fetch("runningcost/context", {
         headers: { Authorization: `Bearer ${token}` },
       });
-      runningCostClass = rc.ok && (await rc.json()).runningCostClass === true;
+      const ctx = rc.ok ? await rc.json() : {};
+      runningCostClass = ctx.runningCostClass === true;
+      runningCostOnly = ctx.runningCostOnly === true;
     } catch (e) {
       runningCostClass = false;
+      runningCostOnly = false;
     }
     const res = await fetch("roles/my-menus", {
       headers: { Authorization: `Bearer ${token}` },
@@ -41,13 +52,18 @@ function filterSidebarMenus() {
   const sidebar = document.getElementById("sidebar");
   if (!sidebar) return;
 
-  // Get all menu keys user has access to
-  const accessibleKeys = new Set(userAccessibleMenus.map((m) => m.menu_key));
+  // Get all menu keys user has access to (in the Running Cost class, only
+  // Running Cost and the few general items)
+  const accessibleKeys = new Set(
+    userAccessibleMenus
+      .map((m) => m.menu_key)
+      .filter((k) => !runningCostOnly || k.startsWith("running-cost") || RUNNING_COST_CLASS_ITEMS.has(k)),
+  );
 
   // Get all parent menu keys (if user has access to child, they need to see parent)
   const parentKeys = new Set();
   userAccessibleMenus.forEach((menu) => {
-    if (menu.parent_id) {
+    if (menu.parent_id && accessibleKeys.has(menu.menu_key)) {
       const parent = userAccessibleMenus.find(
         (m) => m.menu_key === getParentKey(menu.menu_key),
       );
