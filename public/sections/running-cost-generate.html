@@ -1,7 +1,7 @@
 <!-- Running Cost: Month End Generation -->
 <div class="p-6">
   <div class="flex justify-between items-center mb-4 border-b border-gray-200 pb-3">
-    <h3 class="text-lg font-bold text-green-700">Running Cost &mdash; Month End Generation</h3>
+    <h3 class="text-lg font-bold text-green-700">Generate the month&rsquo;s running cost from the expenses in force</h3>
   </div>
 
   <div id="rgMsg" class="hidden mb-4 px-4 py-2 rounded border"></div>
@@ -41,6 +41,23 @@
         <tbody id="rgTable"></tbody>
       </table>
     </div>
+  <div class="mt-4 flex items-center justify-between">
+    <div class="text-sm text-gray-600">
+      Showing <span id="rgPgStart">0</span> to <span id="rgPgEnd">0</span> of
+      <span id="rgPgTotalRecords">0</span> records
+    </div>
+    <div class="flex items-center space-x-2">
+      <select id="rgPgPerPage" class="border border-gray-300 rounded px-2 py-1 text-sm">
+        <option value="10">10 per page</option>
+        <option value="25">25 per page</option>
+        <option value="50">50 per page</option>
+        <option value="100">100 per page</option>
+      </select>
+      <button id="rgPgPrev" class="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 disabled:opacity-50">Previous</button>
+      <span class="text-sm">Page <span id="rgPgPage">1</span> of <span id="rgPgPages">1</span></span>
+      <button id="rgPgNext" class="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 disabled:opacity-50">Next</button>
+    </div>
+  </div>
   </div>
 </div>
 
@@ -49,6 +66,31 @@
     const auth = window.authService;
     const API = "/runningcost";
     const $ = (id) => document.getElementById(id);
+
+    // Pagination (same controls as the other list pages)
+    function makePager(p, draw) {
+      const st = { page: 1, size: 10 };
+      const el = (s) => document.getElementById(p + s);
+      el("PerPage").addEventListener("change", () => { st.size = Number(el("PerPage").value) || 10; st.page = 1; draw(); });
+      el("Prev").addEventListener("click", () => { if (st.page > 1) { st.page--; draw(); } });
+      el("Next").addEventListener("click", () => { st.page++; draw(); });
+      return {
+        reset() { st.page = 1; },
+        slice(list) {
+          const pages = Math.max(1, Math.ceil(list.length / st.size));
+          if (st.page > pages) st.page = pages;
+          const start = (st.page - 1) * st.size;
+          el("Start").textContent = list.length ? start + 1 : 0;
+          el("End").textContent = Math.min(start + st.size, list.length);
+          el("TotalRecords").textContent = list.length;
+          el("Page").textContent = st.page;
+          el("Pages").textContent = pages;
+          el("Prev").disabled = st.page <= 1;
+          el("Next").disabled = st.page >= pages;
+          return list.slice(start, start + st.size);
+        },
+      };
+    }
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
     const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -69,8 +111,17 @@
       $("rgResult").classList.remove("hidden");
       $("rgTitle").textContent = d.label;
       $("rgTotal").textContent = `${d.data.length} expense(s), total ${money(d.total)}`;
-      $("rgTable").innerHTML = d.data.length
-        ? d.data.map((r) => `<tr class="border-t"><td class="px-3 py-2">${esc(r.opcode)}</td><td class="px-3 py-2">${esc(r.opdesc)}</td><td class="px-3 py-2 text-right">${money(r.opamt)}</td></tr>`).join("")
+      shown = d;
+      pager.reset();
+      drawRows();
+    }
+    let shown = { data: [] };
+    const pager = makePager("rgPg", () => drawRows());
+    function drawRows() {
+      const d = shown;
+      const page = pager.slice(d.data);
+      $("rgTable").innerHTML = page.length
+        ? page.map((r) => `<tr class="border-t"><td class="px-3 py-2">${esc(r.opcode)}</td><td class="px-3 py-2">${esc(r.opdesc)}</td><td class="px-3 py-2 text-right">${money(r.opamt)}</td></tr>`).join("")
         : '<tr><td colspan="3" class="px-3 py-4 text-center text-gray-500">Nothing generated for this month</td></tr>';
     }
     const period = () => ({ year: $("rgYear").value, month: $("rgMonth").value });

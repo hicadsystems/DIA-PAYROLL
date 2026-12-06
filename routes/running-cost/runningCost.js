@@ -26,11 +26,13 @@ const verifyToken = require("../../middware/authentication");
 const { requireAdminMenu, adminAccess } = require("../../middware/adminAuth");
 const { getConfig } = require("../../config/db-config");
 const superAdmin = require("../../lib/superAdmin");
-const chromiumPdfGenerator = require("../../lib/chromiumPdfGenerator");
+const path = require("path");
+const BaseReportController = require("../../controllers/Reports/reportsFallbackController");
+const { GenericExcelExporter } = require("../../controllers/helpers/excel");
+const companySettings = require("../../controllers/helpers/companySettings");
 
 const router = express.Router();
 
-const ORG = { title: "DEFENCE INTELLIGENCE AGENCY", subtitle: "ASOKORO - ABUJA", dark: "FF14532D", header: "FF15803D" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MENU = {
   parent: { key: "running-cost", name: "Running Cost" },
@@ -336,7 +338,7 @@ router.get("/operations-print", canRegister, async (req, res) => {
   try {
     const [rows] = await pool.query(registerSql() + " ORDER BY o.opnumb");
     const data = rows.map(shapeOperation);
-    await sendReport(res, {
+    await sendReport(req, res, {
       format: req.query.format,
       filename: "running_cost_register",
       title: "RUNNING COST - LIST OF OPERATIONAL EXPENSES",
@@ -514,7 +516,7 @@ router.get("/schedule", canReport, async (req, res) => {
               { key: "count", header: "No. of Items", width: 14 },
               { key: "opamt", header: "Amount", width: 18, money: true },
             ];
-      return sendReport(res, {
+      return sendReport(req, res, {
         format: req.query.format,
         filename: `running_cost_${type}_summary_${p.code}`,
         title,
@@ -542,7 +544,7 @@ router.get("/schedule", canReport, async (req, res) => {
             { key: "opamt", header: "Amount", width: 18, money: true },
             { key: "opremark", header: "Remark", width: 24 },
           ];
-    return sendReport(res, {
+    return sendReport(req, res, {
       format: req.query.format,
       filename: `running_cost_${type}_schedule_${p.code}`,
       title,
@@ -610,7 +612,7 @@ router.get("/variance", canVariance, async (req, res) => {
       });
     }
     if (!rows.length) return fail(res, 404, `No data for ${p.label} or ${p.prev.label}`);
-    return sendReport(res, {
+    return sendReport(req, res, {
       format: req.query.format,
       filename: `running_cost_variance_${p.code}`,
       title: "RUNNING COST - MONTHLY VARIANCE",
@@ -637,165 +639,101 @@ router.get("/variance", canVariance, async (req, res) => {
 const money = (n) => num(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-async function sendReport(res, spec) {
+// Same printing as the other reports: Excel through the shared exporter
+// (controllers/helpers/excel.js) and PDF from a template
+// (templates/running-cost.html) through the shared PDF generator.
+const reportPdf = new BaseReportController();
+const excel = new GenericExcelExporter();
+const TEMPLATE = path.join(__dirname, "../../templates/running-cost.html");
+
+async function className(req) {
+  if (!req.current_class) return "";
+  try {
+    const [rows] = await pool.query("SELECT classname FROM py_payrollclass WHERE db_name = ?", [req.current_class]);
+    return rows.length ? rows[0].classname : req.current_class;
+  } catch {
+    return req.current_class;
+  }
+}
+
+async function sendReport(req, res, spec) {
   const format = String(spec.format || "excel").toLowerCase() === "pdf" ? "pdf" : "excel";
   const allRows = spec.groups.flatMap((g) => g.rows);
-  const totalOf = (rows, key) => rows.reduce((s, r) => s + num(r[key]), 0);
+  const totals = spec.totals || [];
+  const totalOf = (rows, key) => round2(rows.reduce((s, r) => s + num(r[key]), 0));
+  const firstTotal = spec.columns.findIndex((c) => totals.includes(c.key));
+  const labelSpan = firstTotal > 0 ? firstTotal : 1;
   const stamp = Date.now();
+  const cls = await className(req);
 
   if (format === "excel") {
+    const columns = spec.columns.map((c) => ({
+      header: c.header,
+      key: c.key,
+      width: c.width || 15,
+      align: c.money ? "right" : c.key === "sn" ? "center" : "left",
+      ...(c.money ? { numFmt: "₦#,##0.00" } : c.text ? { numFmt: "@" } : {}),
+    }));
     const wb = new ExcelJS.Workbook();
-    wb.creator = ORG.title;
+    wb.creator = "Payroll System";
     wb.created = new Date();
-    const ws = wb.addWorksheet("Report", { pageSetup: { orientation: spec.landscape ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-    const n = spec.columns.length;
-    const banner = (rowNo, text, fill, size, bold = true) => {
-      ws.mergeCells(rowNo, 1, rowNo, n);
-      const c = ws.getCell(rowNo, 1);
-      c.value = text;
-      c.font = { name: "Arial", bold, size, color: { argb: fill ? "FFFFFFFF" : "FF000000" } };
-      if (fill) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fill } };
-      c.alignment = { horizontal: "center", vertical: "middle" };
-      ws.getRow(rowNo).height = size + 10;
-    };
-    banner(1, ORG.title, ORG.dark, 14);
-    banner(2, ORG.subtitle, ORG.header, 11);
-    banner(3, spec.title, null, 12);
-    banner(4, spec.subtitle, null, 10, false);
-    spec.columns.forEach((col, i) => (ws.getColumn(i + 1).width = col.width || 14));
-    const border = { style: "thin", color: { argb: "FFD3D3D3" } };
-    const grid = { top: border, left: border, bottom: border, right: border };
-    let r = 6;
-    const header = () => {
-      const row = ws.getRow(r++);
-      spec.columns.forEach((col, i) => {
-        const c = row.getCell(i + 1);
-        c.value = col.header;
-        c.font = { name: "Arial", bold: true, size: 10, color: { argb: "FFFFFFFF" } };
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: ORG.header } };
-        c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-        c.border = grid;
-      });
-      row.height = 20;
-    };
-    const totalRow = (label, rows, bold = true) => {
-      const row = ws.getRow(r++);
-      row.getCell(1).value = label;
-      spec.columns.forEach((col, i) => {
-        const c = row.getCell(i + 1);
-        if ((spec.totals || []).includes(col.key)) {
-          c.value = round2(totalOf(rows, col.key));
-          if (col.money) c.numFmt = "#,##0.00";
-        }
-        c.font = { name: "Arial", bold, size: 10 };
-        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF0FDF4" } };
-        c.border = grid;
-      });
-    };
+    const ws = wb.addWorksheet("Report", {
+      pageSetup: { paperSize: 9, orientation: spec.landscape ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+    });
+    columns.forEach((c, i) => (ws.getColumn(i + 1).width = c.width));
+    let r = excel.addHeaderSection(ws, spec.title, spec.subtitle, null, cls, columns.length);
+    excel.addColumnHeaders(ws, columns, r);
+    ws.views = [{ state: "frozen", ySplit: r, topLeftCell: `A${r + 1}`, activeCell: `A${r + 1}` }];
+    r++;
+    const values = (rows) =>
+      Object.fromEntries(totals.map((k) => [spec.columns.findIndex((c) => c.key === k) + 1, totalOf(rows, k)]));
+    const cells = (rows) =>
+      rows.map((it) => Object.fromEntries(spec.columns.map((c) => [c.key, c.money ? round2(num(it[c.key])) : it[c.key] == null ? "" : c.text ? String(it[c.key]) : it[c.key]])));
     for (const g of spec.groups) {
       if (g.title) {
-        ws.mergeCells(r, 1, r, n);
+        ws.mergeCells(r, 1, r, columns.length);
         const c = ws.getCell(r, 1);
         c.value = g.title;
-        c.font = { name: "Arial", bold: true, size: 10, color: { argb: ORG.dark } };
+        c.font = { bold: true, color: { argb: excel.config.colors.primary } };
         r++;
       }
-      header();
-      for (const item of g.rows) {
-        const row = ws.getRow(r++);
-        spec.columns.forEach((col, i) => {
-          const c = row.getCell(i + 1);
-          const v = item[col.key];
-          c.value = col.money ? round2(num(v)) : v == null ? "" : col.text ? String(v) : v;
-          if (col.money) c.numFmt = "#,##0.00";
-          if (col.text) c.numFmt = "@";
-          c.font = { name: "Arial", size: 10 };
-          c.border = grid;
-        });
-      }
-      if (spec.groups.length > 1) totalRow("Sub-total", g.rows);
-      r++;
+      r = excel.addDataRows(ws, cells(g.rows), columns, r);
+      if (spec.groups.length > 1 && totals.length) r = excel.addTotalsRow(ws, { label: "Sub-total", values: values(g.rows) }, columns, r);
     }
-    if (spec.totals && spec.totals.length) totalRow("GRAND TOTAL", allRows);
-    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    res.setHeader("Content-Disposition", `attachment; filename=${spec.filename}_${stamp}.xlsx`);
-    await wb.xlsx.write(res);
-    return res.end();
+    if (totals.length) excel.addTotalsRow(ws, { label: "GRAND TOTAL", values: values(allRows) }, columns, r);
+    return excel.exportToResponse(wb, res, `${spec.filename}_${stamp}.xlsx`);
   }
 
-  // One table, fixed column widths (from the Excel widths), so every group
-  // and the totals line up; group titles are full-width rows.
   const widthSum = spec.columns.reduce((s, c) => s + (c.width || 14), 0);
-  const colgroup = spec.columns.map((c) => `<col style="width:${(((c.width || 14) / widthSum) * 100).toFixed(2)}%">`).join("");
-  const th = spec.columns.map((c) => `<th${c.money ? ' class="num"' : ""}>${esc(c.header)}</th>`).join("");
-  const cells = (item) =>
-    spec.columns
-      .map((c) => (c.money ? `<td class="num">${money(item[c.key])}</td>` : `<td>${esc(item[c.key])}</td>`))
-      .join("");
-  const totals = (label, rows, cls) => {
-    const first = spec.columns.findIndex((c) => (spec.totals || []).includes(c.key));
-    const span = first > 0 ? first : 1;
-    return (
-      `<tr class="${cls}"><td colspan="${span}">${esc(label)}</td>` +
-      spec.columns
-        .slice(span)
-        .map((c) =>
-          (spec.totals || []).includes(c.key)
-            ? `<td class="num">${c.money ? money(totalOf(rows, c.key)) : totalOf(rows, c.key)}</td>`
-            : "<td></td>",
-        )
-        .join("") +
-      "</tr>"
-    );
-  };
-  const n = spec.columns.length;
-  const body = spec.groups
-    .map(
-      (g) =>
-        (g.title ? `<tr class="grp"><td colspan="${n}">${esc(g.title)}</td></tr>` : "") +
-        g.rows.map((it) => `<tr>${cells(it)}</tr>`).join("") +
-        (spec.groups.length > 1 ? totals("Sub-total", g.rows, "sub") : ""),
-    )
-    .join("");
-  const grand = spec.totals && spec.totals.length ? totals("GRAND TOTAL", allRows, "tot") : "";
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #111; margin: 0; width: ${spec.landscape ? 277 : 190}mm; }
-    .head { text-align: center; margin-bottom: 8px; }
-    .head h1 { margin: 0; font-size: 15pt; color: #14532d; letter-spacing: 1px; }
-    .head h2 { margin: 2px 0; font-size: 10pt; color: #15803d; }
-    .head .t { font-weight: bold; font-size: 11pt; margin-top: 6px; }
-    .head .s { font-size: 9pt; color: #444; }
-    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    thead { display: table-header-group; }
-    th { background: #15803d; color: #fff; padding: 4px; border: 1px solid #d3d3d3; font-size: 8.5pt; text-align: left; }
-    td { padding: 3px 4px; border: 1px solid #d3d3d3; overflow-wrap: anywhere; }
-    .num { text-align: right; white-space: nowrap; }
-    tr { page-break-inside: avoid; }
-    tr.grp td { font-weight: bold; color: #14532d; background: #fff; border-left: none; border-right: none; padding-top: 9px; }
-    tr.sub td { font-weight: bold; background: #f0fdf4; }
-    tr.tot td { font-weight: bold; background: #dcfce7; border-top: 2px solid #15803d; }
-  </style></head><body>
-    <div class="head"><h1>${esc(ORG.title)}</h1><h2>${esc(ORG.subtitle)}</h2>
-    <div class="t">${esc(spec.title)}</div><div class="s">${esc(spec.subtitle)}</div></div>
-    <table><colgroup>${colgroup}</colgroup><thead><tr>${th}</tr></thead><tbody>${body}${grand}</tbody></table>
-  </body></html>`;
-  const pdf = await chromiumPdfGenerator.withPage(
-    async (page) => {
-      await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 60000 });
-      return page.pdf({
-        format: "A4",
-        landscape: !!spec.landscape,
-        printBackground: true,
-        timeout: 60000,
-        margin: { top: "10mm", right: "10mm", bottom: "12mm", left: "10mm" },
-        displayHeaderFooter: true,
-        headerTemplate: "<span></span>",
-        footerTemplate:
-          '<div style="font-size:7pt;width:100%;text-align:center;color:#666;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>',
-      });
+  const show = (c, v) => (c.money ? `₦${money(v)}` : v == null ? "" : String(v));
+  const cellCls = (c, v) => (c.money ? "currency" + (num(v) < 0 ? " negative" : "") : "");
+  const totalLine = (label, rows) => [
+    { v: label, span: labelSpan },
+    ...spec.columns.slice(labelSpan).map((c) => {
+      if (!totals.includes(c.key)) return { v: "" };
+      const t = totalOf(rows, c.key);
+      return { v: c.money ? `₦${money(t)}` : String(t), cls: c.money ? cellCls(c, t) : "text-right" };
+    }),
+  ];
+  const image = await companySettings.getSettingsFromFile("./public/photos/logo.png");
+  const pdf = await reportPdf.generatePDFWithFallback(
+    TEMPLATE,
+    {
+      title: spec.title,
+      subtitle: spec.subtitle,
+      reportDate: new Date(),
+      className: cls,
+      colspan: spec.columns.length,
+      columns: spec.columns.map((c) => ({ header: c.header, right: !!c.money, width: (((c.width || 14) / widthSum) * 100).toFixed(2) })),
+      groups: spec.groups.map((g) => ({
+        title: g.title,
+        rows: g.rows.map((it) => spec.columns.map((c) => ({ v: show(c, it[c.key]), cls: cellCls(c, it[c.key]) }))),
+        subtotal: spec.groups.length > 1 && totals.length ? totalLine("Sub-total", g.rows) : null,
+      })),
+      grandTotal: totals.length ? totalLine("GRAND TOTAL", allRows) : null,
+      ...image,
     },
-    { timeout: 120000 },
+    { format: "A4", landscape: !!spec.landscape, marginTop: "5mm", marginBottom: "5mm", marginLeft: "5mm", marginRight: "5mm" },
   );
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename=${spec.filename}_${stamp}.pdf`);
