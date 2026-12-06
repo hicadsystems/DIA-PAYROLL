@@ -511,14 +511,14 @@ router.get("/schedule", canReport, async (req, res) => {
           ? [
               { key: "sn", header: "S/N", width: 6 },
               { key: "location", header: "Location", width: 34 },
-              { key: "count", header: "No. of Items", width: 14 },
+              { key: "count", header: "No. of Items", width: 14, num: true },
               { key: "opamt", header: "Amount", width: 18, money: true },
             ]
           : [
               { key: "sn", header: "S/N", width: 6 },
               { key: "bank", header: "Bank", width: 30 },
               { key: "branch", header: "Branch", width: 26 },
-              { key: "count", header: "No. of Items", width: 14 },
+              { key: "count", header: "No. of Items", width: 14, num: true },
               { key: "opamt", header: "Amount", width: 18, money: true },
             ];
       return sendReport(req, res, {
@@ -676,7 +676,7 @@ async function sendReport(req, res, spec) {
       header: c.header,
       key: c.key,
       width: c.width || 15,
-      align: c.money ? "right" : c.key === "sn" ? "center" : "left",
+      align: c.money || c.num ? "right" : c.key === "sn" ? "center" : "left",
       ...(c.money ? { numFmt: "₦#,##0.00" } : c.text ? { numFmt: "@" } : {}),
     }));
     const wb = new ExcelJS.Workbook();
@@ -711,7 +711,7 @@ async function sendReport(req, res, spec) {
 
   const widthSum = spec.columns.reduce((s, c) => s + (c.width || 14), 0);
   const show = (c, v) => (c.money ? `₦${money(v)}` : v == null ? "" : String(v));
-  const cellCls = (c, v) => (c.money ? "currency" + (num(v) < 0 ? " negative" : "") : "");
+  const cellCls = (c, v) => (c.money ? "currency" + (num(v) < 0 ? " negative" : "") : c.num ? "text-right" : "");
   const totalLine = (label, rows) => [
     { v: label, span: labelSpan },
     ...spec.columns.slice(labelSpan).map((c) => {
@@ -729,7 +729,7 @@ async function sendReport(req, res, spec) {
       reportDate: new Date(),
       className: cls,
       colspan: spec.columns.length,
-      columns: spec.columns.map((c) => ({ header: c.header, right: !!c.money, width: (((c.width || 14) / widthSum) * 100).toFixed(2) })),
+      columns: spec.columns.map((c) => ({ header: c.header, right: !!(c.money || c.num), width: (((c.width || 14) / widthSum) * 100).toFixed(2) })),
       groups: spec.groups.map((g) => ({
         title: g.title,
         rows: g.rows.map((it) => spec.columns.map((c) => ({ v: show(c, it[c.key]), cls: cellCls(c, it[c.key]) }))),
