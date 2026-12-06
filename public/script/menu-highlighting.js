@@ -133,7 +133,13 @@ class MenuHighlighter {
       'variation-input-listings': 'audit-trail',
       'overpayment': 'audit-trail',
       'duplicate-account-number': 'audit-trail',
-      'outof-range-payments': 'audit-trail'
+      'outof-range-payments': 'audit-trail',
+
+      // Running Cost menu items
+      'running-cost-register': 'running-cost',
+      'running-cost-generate': 'running-cost',
+      'running-cost-reports': 'running-cost',
+      'running-cost-variance': 'running-cost'
     };
   }
 

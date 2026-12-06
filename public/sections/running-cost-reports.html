@@ -1,0 +1,142 @@
+<!-- Running Cost: Reports (view a month, bank or cash schedule) -->
+<div class="p-6">
+  <div class="flex justify-between items-center mb-4 border-b border-gray-200 pb-3">
+    <h3 class="text-lg font-bold text-green-700">Running Cost &mdash; Reports</h3>
+  </div>
+
+  <div id="rrMsg" class="hidden mb-4 px-4 py-2 rounded border"></div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Year <span class="text-red-500">*</span></label>
+      <input id="rrYear" type="number" min="1990" max="2200" class="w-full border border-gray-300 rounded px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Month <span class="text-red-500">*</span></label>
+      <select id="rrMonth" class="w-full border border-gray-300 rounded px-3 py-2"></select>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Report Requirement <span class="text-red-500">*</span></label>
+      <select id="rrType" class="w-full border border-gray-300 rounded px-3 py-2">
+        <option value="">Select...</option>
+        <option value="bank">Bank</option>
+        <option value="cash">Cash</option>
+      </select>
+    </div>
+    <div>
+      <label class="flex items-center space-x-2 mb-2">
+        <input type="checkbox" id="rrSummary" />
+        <span class="text-gray-700">Summary</span>
+      </label>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-2 mb-4">
+    <button id="rrViewBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">View</button>
+    <button id="rrXlsBtn" class="bg-yellow-600 text-white px-4 py-2 rounded hover:bg-yellow-700">
+      <i class="fas fa-file-excel mr-2"></i>Print (Excel)
+    </button>
+    <button id="rrPdfBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+      <i class="fas fa-file-pdf mr-2"></i>Print (PDF)
+    </button>
+  </div>
+  <p class="text-sm text-gray-600 mb-4">
+    Bank: expenses paid into a bank (bank code not starting with CASH), by bank and branch.
+    Cash: expenses whose bank code starts with CASH, by location. Summary gives one line per bank branch or location.
+  </p>
+
+  <div id="rrResult" class="hidden">
+    <div class="flex justify-between items-center mb-2">
+      <span id="rrTitle" class="font-semibold text-gray-700"></span>
+      <span id="rrTotal" class="text-sm text-gray-700"></span>
+    </div>
+    <div class="overflow-x-auto border rounded">
+      <table class="min-w-full text-sm">
+        <thead class="bg-green-700 text-white">
+          <tr>
+            <th class="px-3 py-2 text-left">Ref. Number</th>
+            <th class="px-3 py-2 text-left">Description</th>
+            <th class="px-3 py-2 text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="rrTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const auth = window.authService;
+    const API = "/runningcost";
+    const $ = (id) => document.getElementById(id);
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const money = (n) => Number(n || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function message(text, ok) {
+      const m = $("rrMsg");
+      m.textContent = text;
+      m.className = "mb-4 px-4 py-2 rounded border " + (ok ? "bg-green-50 border-green-500 text-green-700" : "bg-red-50 border-red-500 text-red-700");
+    }
+    function check(needType) {
+      if (!$("rrYear").value) { message("Year must be supplied", false); return null; }
+      if (!$("rrMonth").value) { message("Month must be supplied", false); return null; }
+      if (needType && !$("rrType").value) { message("Report requirement must be supplied", false); return null; }
+      $("rrMsg").classList.add("hidden");
+      return `year=${encodeURIComponent($("rrYear").value)}&month=${encodeURIComponent($("rrMonth").value)}`;
+    }
+    async function download(format) {
+      const q = check(true);
+      if (!q) return;
+      const url = `${API}/schedule?${q}&type=${$("rrType").value}&summary=${$("rrSummary").checked ? 1 : 0}&format=${format}`;
+      try {
+        const res = await auth.fetchWithAuth(url, { headers: headers() });
+        if (!res.ok) {
+          let m = "Could not produce the schedule";
+          try { m = (await res.json()).message || m; } catch {}
+          throw new Error(m);
+        }
+        const blob = await res.blob();
+        const name = (/filename=([^;]+)/.exec(res.headers.get("Content-Disposition") || "") || [])[1];
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (name || `running_cost_schedule.${format === "pdf" ? "pdf" : "xlsx"}`).trim();
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      } catch (err) {
+        message(err.message, false);
+      }
+    }
+
+    $("rrViewBtn").addEventListener("click", async () => {
+      const q = check(false);
+      if (!q) return;
+      const res = await auth.fetchWithAuth(`${API}/history?${q}`, { headers: headers() });
+      let d = {};
+      try { d = await res.json(); } catch {}
+      if (!res.ok || !d.success) return message(d.message || "Could not load the month", false);
+      $("rrResult").classList.remove("hidden");
+      $("rrTitle").textContent = d.label;
+      $("rrTotal").textContent = `${d.data.length} expense(s), total ${money(d.total)}`;
+      $("rrTable").innerHTML = d.data.length
+        ? d.data.map((r) => `<tr class="border-t"><td class="px-3 py-2">${esc(r.opcode)}</td><td class="px-3 py-2">${esc(r.opdesc)}</td><td class="px-3 py-2 text-right">${money(r.opamt)}</td></tr>`).join("")
+        : `<tr><td colspan="3" class="px-3 py-4 text-center text-gray-500">Sorry, no data found for ${esc(d.label)}</td></tr>`;
+    });
+    $("rrXlsBtn").addEventListener("click", () => download("excel"));
+    $("rrPdfBtn").addEventListener("click", () => download("pdf"));
+
+    (async () => {
+      $("rrMonth").innerHTML = '<option value="">Select month...</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+      let p = { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+      try {
+        const res = await auth.fetchWithAuth(`${API}/context`, { headers: headers() });
+        const d = await res.json();
+        if (d && d.period) p = d.period;
+      } catch {}
+      $("rrYear").value = p.year;
+      $("rrMonth").value = String(p.month);
+    })();
+  })();
+</script>

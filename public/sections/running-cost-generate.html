@@ -1,0 +1,123 @@
+<!-- Running Cost: Month End Generation -->
+<div class="p-6">
+  <div class="flex justify-between items-center mb-4 border-b border-gray-200 pb-3">
+    <h3 class="text-lg font-bold text-green-700">Running Cost &mdash; Month End Generation</h3>
+  </div>
+
+  <div id="rgMsg" class="hidden mb-4 px-4 py-2 rounded border"></div>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 items-end">
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Year <span class="text-red-500">*</span></label>
+      <input id="rgYear" type="number" min="1990" max="2200" class="w-full border border-gray-300 rounded px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700">Month <span class="text-red-500">*</span></label>
+      <select id="rgMonth" class="w-full border border-gray-300 rounded px-3 py-2"></select>
+    </div>
+    <div class="md:col-span-2 flex gap-2">
+      <button id="rgGenerateBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Generate</button>
+      <button id="rgViewBtn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300">View Month</button>
+    </div>
+  </div>
+  <p class="text-sm text-gray-600 mb-4">
+    Copies every expense still in force (no exit date, or an exit date after the month) into the running cost history for the month.
+  </p>
+
+  <div id="rgResult" class="hidden">
+    <div class="flex justify-between items-center mb-2">
+      <span id="rgTitle" class="font-semibold text-gray-700"></span>
+      <span id="rgTotal" class="text-sm text-gray-700"></span>
+    </div>
+    <div class="overflow-x-auto border rounded">
+      <table class="min-w-full text-sm">
+        <thead class="bg-green-700 text-white">
+          <tr>
+            <th class="px-3 py-2 text-left">Ref. Number</th>
+            <th class="px-3 py-2 text-left">Description</th>
+            <th class="px-3 py-2 text-right">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="rgTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const auth = window.authService;
+    const API = "/runningcost";
+    const $ = (id) => document.getElementById(id);
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const headers = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const money = (n) => Number(n || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function message(text, ok) {
+      const m = $("rgMsg");
+      m.textContent = text;
+      m.className = "mb-4 px-4 py-2 rounded border " + (ok ? "bg-green-50 border-green-500 text-green-700" : "bg-red-50 border-red-500 text-red-700");
+    }
+    async function call(path, opts = {}) {
+      const res = await auth.fetchWithAuth(API + path, { ...opts, headers: headers() });
+      let data = {};
+      try { data = await res.json(); } catch {}
+      return { res, data };
+    }
+    function show(d) {
+      $("rgResult").classList.remove("hidden");
+      $("rgTitle").textContent = d.label;
+      $("rgTotal").textContent = `${d.data.length} expense(s), total ${money(d.total)}`;
+      $("rgTable").innerHTML = d.data.length
+        ? d.data.map((r) => `<tr class="border-t"><td class="px-3 py-2">${esc(r.opcode)}</td><td class="px-3 py-2">${esc(r.opdesc)}</td><td class="px-3 py-2 text-right">${money(r.opamt)}</td></tr>`).join("")
+        : '<tr><td colspan="3" class="px-3 py-4 text-center text-gray-500">Nothing generated for this month</td></tr>';
+    }
+    const period = () => ({ year: $("rgYear").value, month: $("rgMonth").value });
+    function check() {
+      const p = period();
+      if (!p.year) { message("Year must be supplied", false); return null; }
+      if (!p.month) { message("Month must be supplied", false); return null; }
+      return p;
+    }
+
+    $("rgGenerateBtn").addEventListener("click", async () => {
+      const p = check();
+      if (!p) return;
+      const btn = $("rgGenerateBtn");
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      try {
+        let { res, data } = await call("/generate", { method: "POST", body: JSON.stringify({ ...p, replace: false }) });
+        if (res.status === 409) {
+          if (!window.confirm(data.message)) return;
+          ({ res, data } = await call("/generate", { method: "POST", body: JSON.stringify({ ...p, replace: true }) }));
+        }
+        if (!res.ok || !data.success) throw new Error(data.message || "Generation failed");
+        message(data.message, true);
+        show(data);
+      } catch (err) {
+        message(err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate";
+      }
+    });
+    $("rgViewBtn").addEventListener("click", async () => {
+      const p = check();
+      if (!p) return;
+      const { res, data } = await call(`/history?year=${encodeURIComponent(p.year)}&month=${encodeURIComponent(p.month)}`);
+      if (!res.ok || !data.success) return message(data.message || "Could not load the month", false);
+      $("rgMsg").classList.add("hidden");
+      show(data);
+    });
+
+    (async () => {
+      $("rgMonth").innerHTML = '<option value="">Select month...</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+      const { data } = await call("/context");
+      const p = (data && data.period) || { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+      $("rgYear").value = p.year;
+      $("rgMonth").value = String(p.month);
+    })();
+  })();
+</script>

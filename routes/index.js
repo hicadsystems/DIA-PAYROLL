@@ -22,6 +22,7 @@ const reportRequirementSetupRoutes = require("./administration/irregular-oneoff/
 const individualPaymentRoutes = require("./administration/irregular-oneoff/individualPayment");
 const oneOffCalculationRoutes = require("./administration/irregular-oneoff/oneoff-calculation");
 const oneOffReportsRoutes = require("./administration/irregular-oneoff/oneoff-reports");
+const runningCostRoutes = require("./running-cost/runningCost");
 
 //Personnel Profile
 const personnelRoutes = require("./personnel-profile/personnels");
@@ -190,6 +191,8 @@ module.exports = (app) => {
   app.use("/individual", individualPaymentRoutes);
   app.use("/oneoff", oneOffCalculationRoutes);
   app.use("/oneoffreports", oneOffReportsRoutes);
+  // running cost (DIA)
+  app.use("/runningcost", runningCostRoutes);
 
   //personnel profile
   app.use("/personnel", personnelRoutes);

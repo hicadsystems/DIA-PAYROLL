@@ -53,6 +53,10 @@ const MASTER_TABLES = new Set([
   "py_title",
   "py_sex",
 
+  // Running Cost (not payroll; kept in the main database for every class)
+  "py_operation",
+  "py_operhistory",
+
   // System Tables
   "roles",
   "menu_items",
