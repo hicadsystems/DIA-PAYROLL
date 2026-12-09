@@ -81,6 +81,16 @@ if (portClash) {
   process.exit(1);
 }
 
+// SERVER_MODE=localhost runs the app in plain HTTP, which this proxy cannot
+// use. Warn but keep running: it may also be serving other payroll apps.
+const SERVER_MODE = (process.env.SERVER_MODE || "").trim().toLowerCase();
+if (SERVER_MODE === "localhost") {
+  console.error(`❌ SERVER_MODE=localhost in ${envFile} runs ${APP_NAME} in plain HTTP, which this proxy cannot reach:`);
+  console.error("   every page will fail with \"packet length too long\". Set SERVER_MODE=auto, then restart");
+  console.error("   the DiaPayroll-App service and then this proxy.");
+  console.error("");
+}
+
 // ── This app's certificate (also the default for IP / no-SNI requests) ─────
 let ownSsl;
 try {
@@ -194,7 +204,9 @@ proxy.on("error", (err, req, res) => {
       `   Port ${port} answered in plain HTTP, not HTTPS. ` +
         (port === HTTP_PORT
           ? `It is also this proxy's HTTP_PORT, so ${app} needs another PORT.`
-          : `Another program may be using port ${port}, or ${app} could not open it and started in plain HTTP ` +
+          : port === TARGET_PORT && SERVER_MODE === "localhost"
+            ? `SERVER_MODE=localhost in ${envFile} makes ${app} use plain HTTP: set SERVER_MODE=auto and restart it.`
+            : `Another program may be using port ${port}, or ${app} is set to SERVER_MODE=localhost or could not open its port and started in plain HTTP ` +
             `(see its log). Give ${app} a PORT nothing else uses, then restart it and this proxy.`),
     );
   }

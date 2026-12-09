@@ -66,6 +66,10 @@ starts in plain HTTP and every page fails in the proxy log with
 `packet length too long` / `write EPROTO`. The proxy now refuses to start with such a clash
 and says which port to change.
 
+`SERVER_MODE` must be `auto` (or `network`) on a server. `localhost` runs the app in plain
+HTTP, which the proxy cannot reach: every page fails with the same `packet length too long`
+error, and the proxy log says so at startup.
+
 Backups and restores run `mysqldump` / `mysql` on this server (not on the computer the backup
 is started from). The app finds them on the PATH, in the database server's own folder or in the
 usual MySQL, MariaDB, XAMPP and WAMP folders. If they are elsewhere, set `MYSQL_BIN_DIR` to the
