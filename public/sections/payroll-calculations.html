@@ -438,7 +438,8 @@
       }
 
       document.getElementById('summaryEmployees').textContent = (data.employees_processed || 0).toLocaleString();
-      document.getElementById('summaryGross').textContent = formatCurrency(recon.total_gross || 0);
+      // Gross = everything paid (BP/BT and PT), as on the control sheet, so Gross - Deductions = Net
+      document.getElementById('summaryGross').textContent = formatCurrency((recon.total_gross || 0) + (recon.total_allowances || 0));
       document.getElementById('summaryDeductions').textContent = formatCurrency((recon.total_deductions || 0) + (recon.total_tax || 0));
       document.getElementById('summaryNet').textContent = formatCurrency(recon.total_net_cumulative || 0);
 

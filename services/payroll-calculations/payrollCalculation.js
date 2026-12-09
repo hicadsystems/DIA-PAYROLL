@@ -37,86 +37,9 @@ exports.runCalculations = async (year, month, user, userId) => {
       console.log(`✅ ${py} completed`);
     }
 
-    // Get reconciliation after calculations
-    const reconciliationQuery = `
-      SELECT 
-          sr.ord as year,
-          sr.mth as month,
-          
-          -- From cumulative (summary) - NET only
-          (SELECT ROUND(COALESCE(SUM(his_netmth), 0), 2) 
-          FROM py_mastercum WHERE his_type = sr.mth) as total_net_cumulative,
-          
-          -- ROUNDUP from cumulative
-          (SELECT ROUND(COALESCE(SUM(his_roundup), 0), 2) 
-          FROM py_mastercum WHERE his_type = sr.mth) as total_roundup,
-          
-          -- NET + ROUNDUP (actual payout) - FIXED: Handle NULLs properly
-          (SELECT ROUND(COALESCE(SUM(COALESCE(his_netmth, 0) + COALESCE(his_roundup, 0)), 0), 2) 
-          FROM py_mastercum WHERE his_type = sr.mth) as total_net_with_roundup,
-          
-          -- From detail breakdown, less PAYE (PAYE is held in py_mastercum, not as a pay element)
-          ROUND((SELECT
-              COALESCE(SUM(CASE WHEN LEFT(his_type, 2) IN ('BP', 'BT') THEN amtthismth ELSE 0 END), 0) -
-              COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PR' THEN amtthismth ELSE 0 END), 0) -
-              COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PL' THEN amtthismth ELSE 0 END), 0) +
-              COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PT' THEN amtthismth ELSE 0 END), 0)
-          FROM py_masterpayded) -
-          (SELECT COALESCE(SUM(his_taxmth), 0) FROM py_mastercum WHERE his_type = sr.mth), 2) as total_net_detail,
-          
-          -- Gross pay
-          (SELECT ROUND(COALESCE(SUM(his_grossmth), 0), 2) 
-          FROM py_mastercum WHERE his_type = sr.mth) as total_gross,
-          
-          -- Tax
-          (SELECT ROUND(COALESCE(SUM(his_taxmth), 0), 2) 
-          FROM py_mastercum WHERE his_type = sr.mth) as total_tax,
-          
-          -- Deductions
-          (SELECT ROUND(COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PR' THEN amtthismth ELSE 0 END), 0), 2)
-          FROM py_masterpayded) as total_deductions,
-          
-          -- Allowances
-          (SELECT ROUND(COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PT' THEN amtthismth ELSE 0 END), 0), 2)
-          FROM py_masterpayded) as total_allowances,
-          
-          -- Employee count
-          (SELECT COUNT(DISTINCT his_empno) 
-          FROM py_mastercum WHERE his_type = sr.mth) as employee_count,
-          
-          -- Variance - FIXED: Handle NULLs properly
-          ROUND(ABS(
-              (SELECT COALESCE(SUM(COALESCE(his_netmth, 0) + COALESCE(his_roundup, 0)), 0) 
-              FROM py_mastercum WHERE his_type = sr.mth) - 
-              (SELECT COALESCE(SUM(CASE WHEN LEFT(his_type, 2) IN ('BP', 'BT') THEN amtthismth ELSE 0 END), 0) -
-                      COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PR' THEN amtthismth ELSE 0 END), 0) -
-                      COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PL' THEN amtthismth ELSE 0 END), 0) +
-                      COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PT' THEN amtthismth ELSE 0 END), 0)
-              FROM py_masterpayded) +
-              (SELECT COALESCE(SUM(his_taxmth), 0) FROM py_mastercum WHERE his_type = sr.mth)
-          ), 2) as variance,
-          
-          -- Status check - FIXED: Handle NULLs properly
-          CASE 
-              WHEN ABS(
-                  (SELECT COALESCE(SUM(COALESCE(his_netmth, 0) + COALESCE(his_roundup, 0)), 0) 
-                  FROM py_mastercum WHERE his_type = sr.mth) - 
-                  (SELECT COALESCE(SUM(CASE WHEN LEFT(his_type, 2) IN ('BP', 'BT') THEN amtthismth ELSE 0 END), 0) -
-                          COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PR' THEN amtthismth ELSE 0 END), 0) -
-                          COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PL' THEN amtthismth ELSE 0 END), 0) +
-                          COALESCE(SUM(CASE WHEN LEFT(his_type, 2) = 'PT' THEN amtthismth ELSE 0 END), 0)
-                  FROM py_masterpayded) +
-                  (SELECT COALESCE(SUM(his_taxmth), 0) FROM py_mastercum WHERE his_type = sr.mth)
-              ) < 1
-              THEN 'BALANCED'
-              ELSE 'VARIANCE_DETECTED'
-          END as reconciliation_status
-      FROM (SELECT ord, mth FROM py_stdrate WHERE type = 'BT05') sr
-    `;
-    
+    // Reconciliation: cumulative totals against the pay elements
     console.log('Fetching reconciliation data...');
-    const [reconciliation] = await pool.query(reconciliationQuery);
-    const recon = reconciliation[0] || {};
+    const recon = await exports.getReconciliation();
     
     const executionTime = Math.round((Date.now() - startTime) / 1000);
 
@@ -151,4 +74,63 @@ exports.runCalculations = async (year, month, user, userId) => {
     console.error('❌ Payroll calculation service error:', err);
     throw err;
   }
+};
+// Reconciliation for the Payroll Calculations page: net pay from the
+// cumulative records against net pay worked out from the pay elements.
+//
+// Both sides count only the employees calculated this month (those with a
+// py_mastercum row for the month). py_masterpayded also keeps the elements of
+// staff who are not in this payroll (left, transferred, retired) with their
+// old amounts; adding those in made the page show a variance while the
+// control sheet balanced.
+exports.getReconciliation = async () => {
+  const [[period = {}]] = await pool.query(
+    "SELECT ord, mth FROM py_stdrate WHERE type = 'BT05' LIMIT 1"
+  );
+
+  const [[cum = {}]] = await pool.query(
+    `SELECT COUNT(DISTINCT his_empno)     AS employee_count,
+            COALESCE(SUM(his_netmth), 0)   AS net,
+            COALESCE(SUM(his_roundup), 0)  AS roundup,
+            COALESCE(SUM(his_grossmth), 0) AS gross,
+            COALESCE(SUM(his_taxmth), 0)   AS tax
+       FROM py_mastercum
+      WHERE his_type = ?`,
+    [period.mth]
+  );
+
+  // PU is the rounding brought forward from last month: the calculation pays
+  // it with the allowances (PT).
+  const [[det = {}]] = await pool.query(
+    `SELECT COALESCE(SUM(CASE WHEN LEFT(mp.his_type, 2) IN ('BP', 'BT') THEN mp.amtthismth END), 0) AS pay,
+            COALESCE(SUM(CASE WHEN LEFT(mp.his_type, 2) IN ('PT', 'PU') THEN mp.amtthismth END), 0) AS allowances,
+            COALESCE(SUM(CASE WHEN LEFT(mp.his_type, 2) = 'PR' THEN mp.amtthismth END), 0)          AS deductions,
+            COALESCE(SUM(CASE WHEN LEFT(mp.his_type, 2) = 'PL' THEN mp.amtthismth END), 0)          AS loans
+       FROM py_masterpayded mp
+       INNER JOIN (SELECT DISTINCT his_empno FROM py_mastercum WHERE his_type = ?) mc
+         ON mc.his_empno = mp.his_empno`,
+    [period.mth]
+  );
+
+  const num = (v) => parseFloat(v) || 0;
+  const r2 = (v) => Math.round(v * 100) / 100;
+
+  const tax = num(cum.tax);
+  const deductions = num(det.deductions) + num(det.loans); // PR and PL
+  const netDetail = num(det.pay) + num(det.allowances) - deductions - tax;
+  const variance = Math.abs(num(cum.net) + num(cum.roundup) - netDetail);
+
+  return {
+    year: period.ord,
+    month: period.mth,
+    employee_count: num(cum.employee_count),
+    total_net_cumulative: r2(num(cum.net)),
+    total_net_detail: r2(netDetail),
+    total_gross: r2(num(cum.gross)),
+    total_tax: r2(tax),
+    total_deductions: r2(deductions),
+    total_allowances: r2(num(det.allowances)),
+    variance: r2(variance),
+    reconciliation_status: variance < 1 ? 'BALANCED' : 'VARIANCE_DETECTED',
+  };
 };
