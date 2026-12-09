@@ -189,6 +189,28 @@ if defined P80_PID (
     set "HTTP_PORT=80"
 )
 
+:: The app, the HTTPS proxy and the HTTP redirect each need their own port.
+:: If the app port is also HTTP_PORT (e.g. both 8080), every page fails in the
+:: proxy with "packet length too long".
+:check_ports
+if "!HTTPS_PORT!"=="!APP_PORT!" (
+    echo [ERROR] HTTPS port !HTTPS_PORT! is also the app port ^(PORT in the env file^). Each needs its own port.
+    set "HTTPS_PORT="
+    set /p "HTTPS_PORT=Enter another HTTPS port [8443]: "
+    if not defined HTTPS_PORT set "HTTPS_PORT=8443"
+    goto check_ports
+)
+if "!HTTP_PORT!"=="!APP_PORT!" goto http_port_clash
+if "!HTTP_PORT!"=="!HTTPS_PORT!" goto http_port_clash
+goto ports_checked
+:http_port_clash
+echo [ERROR] HTTP port !HTTP_PORT! is also the app port ^(!APP_PORT!^) or the HTTPS port ^(!HTTPS_PORT!^). Each needs its own port.
+set "HTTP_PORT="
+set /p "HTTP_PORT=Enter another HTTP port [8081]: "
+if not defined HTTP_PORT set "HTTP_PORT=8081"
+goto check_ports
+:ports_checked
+
 echo [OK] Ports — App:%APP_PORT%  HTTPS:%HTTPS_PORT%  HTTP:%HTTP_PORT%
 timeout /t 2 /nobreak >nul
 

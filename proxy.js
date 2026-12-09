@@ -65,6 +65,22 @@ console.log(`LOCAL_IP     : ${LOCAL_IP}`);
 console.log(`SITES FOLDER : ${SITES_DIR}`);
 console.log("");
 
+// The app and this proxy each need their own port. If PORT is also HTTP_PORT
+// (e.g. both 8080), the app cannot open it and starts in plain HTTP, and every
+// page fails here with "packet length too long" / "wrong version number".
+const portClash =
+  TARGET_PORT && (TARGET_PORT === HTTP_PORT || TARGET_PORT === HTTPS_PORT)
+    ? `PORT (the app's own port) and ${TARGET_PORT === HTTP_PORT ? "HTTP_PORT" : "HTTPS_PORT"} are both ${TARGET_PORT}`
+    : HTTP_PORT && HTTP_PORT === HTTPS_PORT
+      ? `HTTP_PORT and HTTPS_PORT are both ${HTTP_PORT}`
+      : "";
+if (portClash) {
+  console.error(`❌ ${portClash}. The app, the HTTPS proxy and the HTTP redirect each need their own port.`);
+  console.error(`   Change one of them in ${envFile} (e.g. HTTP_PORT=8081), or run setup.bat again,`);
+  console.error("   then restart the DiaPayroll-App and DiaPayroll-Proxy services.");
+  process.exit(1);
+}
+
 // ── This app's certificate (also the default for IP / no-SNI requests) ─────
 let ownSsl;
 try {
@@ -164,9 +180,24 @@ setInterval(loadSites, RELOAD_MS).unref();
 // ── Proxy ──────────────────────────────────────────────────────────────────
 const proxy = httpProxy.createProxyServer({ secure: false });
 
+// The app answered without HTTPS ("packet length too long", "wrong version number")
+const notHttps = (err) => err.code === "EPROTO" || /packet length too long|wrong version number/i.test(err.message);
+const explained = new Set(); // ports already explained in the log
+
 proxy.on("error", (err, req, res) => {
   const app = req && req._site ? req._site.app : APP_NAME;
+  const port = req && req._site ? req._site.target : TARGET_PORT;
   console.error(`❌ Proxy error (${app}):`, err.message);
+  if (notHttps(err) && !explained.has(port)) {
+    explained.add(port);
+    console.error(
+      `   Port ${port} answered in plain HTTP, not HTTPS. ` +
+        (port === HTTP_PORT
+          ? `It is also this proxy's HTTP_PORT, so ${app} needs another PORT.`
+          : `Another program may be using port ${port}, or ${app} could not open it and started in plain HTTP ` +
+            `(see its log). Give ${app} a PORT nothing else uses, then restart it and this proxy.`),
+    );
+  }
   if (res && typeof res.writeHead === "function" && !res.headersSent) {
     res.writeHead(502, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: "Bad Gateway", message: `${app} is not answering: ${err.message}` }));

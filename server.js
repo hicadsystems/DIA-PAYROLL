@@ -184,7 +184,19 @@ async function startServer() {
         });
 
         server.on("error", (err) => {
-          if (["EADDRNOTAVAIL", "EADDRINUSE", "EACCES"].includes(err.code)) {
+          // Port taken (e.g. PORT is also the proxy's HTTP_PORT): do not fall
+          // back to plain HTTP on it. The proxy speaks HTTPS to this port, so
+          // every page would fail with "packet length too long". Exit instead;
+          // the service restarts the app once the port is free.
+          if (err.code === "EADDRINUSE") {
+            console.error(`❌ Port ${PORT} is already in use by another program.`);
+            if (PORT === HTTP_PORT || PORT === HTTPS_PORT) {
+              console.error(`   PORT is also the proxy's ${PORT === HTTP_PORT ? "HTTP_PORT" : "HTTPS_PORT"}: give one of them another port.`);
+            }
+            console.error("   Give PORT in the env file a port nothing else uses, then restart.");
+            process.exit(1);
+          }
+          if (["EADDRNOTAVAIL", "EACCES"].includes(err.code)) {
             console.warn(
               `⚠️  HTTPS on ${BIND_ADDRESS}:${PORT} failed (${err.code}) — falling back to HTTP localhost`,
             );
