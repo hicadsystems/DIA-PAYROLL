@@ -2,6 +2,11 @@
 // (controllers/Reports/cbnSchedule.js). Edit here when an account or
 // address changes; no code change is needed.
 module.exports = {
+  // Colour for headings and table headers in the PDF (the app's theme)
+  theme: "#166534",
+  // Cover page layout: "schedule" = E-Payment Schedule (as DIA sends it),
+  // "letter" = letter to the Branch Controller with the total in words (DSA)
+  letterStyle: "schedule",
   agencyName: "HQ DEFENCE INTELLIGENCE AGENCY",
   addressLines: ["ASOKORO, PMB 351, GARKI, ABUJA"],
   // The agency's account at CBN, printed on the schedule.
