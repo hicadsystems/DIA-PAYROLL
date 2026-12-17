@@ -55,6 +55,15 @@ BEGIN
     DECLARE v_keys INT DEFAULT 0;
     DECLARE m TINYINT DEFAULT 1;
 
+    -- Any error: undo this run's writes and stop. Without this, a client
+    -- that carries on after an error (Workbench, mysql --force) would
+    -- commit the months already copied at the next statement.
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
     -- 1. py_payhistory must have a unique key on (his_empno, his_year, his_type)
     SELECT COUNT(*) INTO v_keys
       FROM (SELECT INDEX_NAME
