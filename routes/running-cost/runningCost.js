@@ -31,6 +31,7 @@ const path = require("path");
 const BaseReportController = require("../../controllers/Reports/reportsFallbackController");
 const { GenericExcelExporter } = require("../../controllers/helpers/excel");
 const companySettings = require("../../controllers/helpers/companySettings");
+const exportFilename = require("../../controllers/helpers/exportFilename");
 
 const router = express.Router();
 
@@ -345,7 +346,8 @@ router.get("/operations-print", canRegister, async (req, res) => {
     const data = rows.map(shapeOperation);
     await sendReport(req, res, {
       format: req.query.format,
-      filename: "running_cost_register",
+      report: "running_cost_register",
+      period: "current",
       title: "RUNNING COST - LIST OF OPERATIONAL EXPENSES",
       subtitle: `${data.length} record(s), printed ${new Date().toLocaleDateString("en-GB")}`,
       landscape: true,
@@ -523,7 +525,8 @@ router.get("/schedule", canReport, async (req, res) => {
             ];
       return sendReport(req, res, {
         format: req.query.format,
-        filename: `running_cost_${type}_summary_${p.code}`,
+        report: `running_cost_${type}_summary`,
+        period: { year: p.year, month: p.month },
         title,
         subtitle,
         columns,
@@ -551,7 +554,8 @@ router.get("/schedule", canReport, async (req, res) => {
           ];
     return sendReport(req, res, {
       format: req.query.format,
-      filename: `running_cost_${type}_schedule_${p.code}`,
+      report: `running_cost_${type}_schedule`,
+      period: { year: p.year, month: p.month },
       title,
       subtitle,
       columns,
@@ -619,7 +623,8 @@ router.get("/variance", canVariance, async (req, res) => {
     if (!rows.length) return fail(res, 404, `No data for ${p.label} or ${p.prev.label}`);
     return sendReport(req, res, {
       format: req.query.format,
-      filename: `running_cost_variance_${p.code}`,
+      report: "running_cost_variance",
+      period: { year: p.year, month: p.month },
       title: "RUNNING COST - MONTHLY VARIANCE",
       subtitle: `${p.label} against ${p.prev.label}`,
       columns: [
@@ -668,8 +673,8 @@ async function sendReport(req, res, spec) {
   const totalOf = (rows, key) => round2(rows.reduce((s, r) => s + num(r[key]), 0));
   const firstTotal = spec.columns.findIndex((c) => totals.includes(c.key));
   const labelSpan = firstTotal > 0 ? firstTotal : 1;
-  const stamp = Date.now();
   const cls = await className(req);
+  const fileName = (ext) => exportFilename.forRequest(req, { report: spec.report, period: spec.period, payrollClass: cls, ext });
 
   if (format === "excel") {
     const columns = spec.columns.map((c) => ({
@@ -706,7 +711,7 @@ async function sendReport(req, res, spec) {
       if (spec.groups.length > 1 && totals.length) r = excel.addTotalsRow(ws, { label: "Sub-total", values: values(g.rows) }, columns, r);
     }
     if (totals.length) excel.addTotalsRow(ws, { label: "GRAND TOTAL", values: values(allRows) }, columns, r);
-    return excel.exportToResponse(wb, res, `${spec.filename}_${stamp}.xlsx`);
+    return excel.exportToResponse(wb, res, await fileName("xlsx"));
   }
 
   const widthSum = spec.columns.reduce((s, c) => s + (c.width || 14), 0);
@@ -720,7 +725,7 @@ async function sendReport(req, res, spec) {
       return { v: c.money ? `₦${money(t)}` : String(t), cls: c.money ? cellCls(c, t) : "text-right" };
     }),
   ];
-  const image = await companySettings.getSettingsFromFile("./public/photos/logo.png");
+  const image = await companySettings.getSettings();
   const pdf = await reportPdf.generatePDFWithFallback(
     TEMPLATE,
     {
@@ -740,8 +745,7 @@ async function sendReport(req, res, spec) {
     },
     { format: "A4", landscape: !!spec.landscape, marginTop: "5mm", marginBottom: "5mm", marginLeft: "5mm", marginRight: "5mm" },
   );
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `attachment; filename=${spec.filename}_${stamp}.pdf`);
+  exportFilename.setDownloadHeaders(res, await fileName("pdf"), "application/pdf");
   return res.send(Buffer.from(pdf));
 }
 

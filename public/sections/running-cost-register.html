@@ -159,7 +159,7 @@
         throw new Error(m);
       }
       const blob = await res.blob();
-      const name = (/filename=([^;]+)/.exec(res.headers.get("Content-Disposition") || "") || [])[1];
+      const name = ExportFilename.fromResponse(res, { report: String(fallback).replace(/\.[a-z]+$/i, ''), ext: String(fallback).split('.').pop() });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = (name || fallback).trim();

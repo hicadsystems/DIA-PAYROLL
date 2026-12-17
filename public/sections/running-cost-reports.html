@@ -140,7 +140,7 @@
           throw new Error(m);
         }
         const blob = await res.blob();
-        const name = (/filename=([^;]+)/.exec(res.headers.get("Content-Disposition") || "") || [])[1];
+        const name = ExportFilename.fromResponse(res, { report: 'running_cost_schedule', ext: format === "pdf" ? "pdf" : "xlsx" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = (name || `running_cost_schedule.${format === "pdf" ? "pdf" : "xlsx"}`).trim();
