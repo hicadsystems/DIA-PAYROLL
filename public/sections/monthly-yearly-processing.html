@@ -668,6 +668,12 @@
           updateOverallProgress(100);
           updateProcessingStep(3, 'success', 'All tasks completed');
 
+          (result.warnings || []).forEach((warning) => {
+              addProcessingStep('Completed with a warning', 'error');
+              const count = document.getElementById('processingSteps').children.length;
+              updateProcessingStep(count - 1, 'error', warning);
+          });
+
           showProcessingSummary({
               processedPeriod: `${result.data.processedPeriod.monthName} ${result.data.processedPeriod.year}`,
               newPeriod: `${result.data.newPeriod.monthName} ${result.data.newPeriod.year}`,

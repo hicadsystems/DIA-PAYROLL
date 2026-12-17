@@ -1,6 +1,7 @@
 // routes/monthend.js
 const express = require('express');
 const router = express.Router();
+const { saveTaxStep } = require('../../services/helpers/monthendTaxHistory');
 const pool = require('../../config/db');
 const verifyToken = require('../../middware/authentication');
 
@@ -145,6 +146,16 @@ router.post('/process-monthend', verifyToken, async (req, res) => {
       );
       
       console.log('✅ Stored procedure completed successfully');
+
+      // Step 5b: Save this month's tax (PY02) to py_payhistory. The procedure
+      // does not copy tax, and it has committed its own work by now, so a
+      // failure here is reported as a warning instead of failing month-end.
+      const taxStep = await saveTaxStep(
+        connection,
+        currentPeriod.month,
+        currentPeriod.year,
+        'dia-monthend-tax-to-history.sql'
+      );
       
       // Step 6: Get processing statistics from py_performance_logs
       const [extractRecLog] = await connection.query(
@@ -249,8 +260,10 @@ router.post('/process-monthend', verifyToken, async (req, res) => {
           processedBy: userFullname,
           timestamp: new Date().toISOString(),
           newStatus: 0,
-          newStatusMessage: 'Data Entry Open'
-        }
+          newStatusMessage: 'Data Entry Open',
+          taxRowsAffected: taxStep.rows
+        },
+        warnings: taxStep.warning ? [taxStep.warning] : []
       });
       
     } catch (procError) {
