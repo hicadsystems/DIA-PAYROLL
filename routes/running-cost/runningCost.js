@@ -691,6 +691,7 @@ async function sendReport(req, res, spec) {
       pageSetup: { paperSize: 9, orientation: spec.landscape ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
     });
     columns.forEach((c, i) => (ws.getColumn(i + 1).width = c.width));
+    await excel.loadCompany(); // agency name/address from the Company Profile
     let r = excel.addHeaderSection(ws, spec.title, spec.subtitle, null, cls, columns.length);
     excel.addColumnHeaders(ws, columns, r);
     ws.views = [{ state: "frozen", ySplit: r, topLeftCell: `A${r + 1}`, activeCell: `A${r + 1}` }];
