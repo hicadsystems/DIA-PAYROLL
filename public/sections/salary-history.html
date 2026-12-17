@@ -899,7 +899,7 @@
         ? `Download ${count} ${type === "salaryhistory" ? "Reports" : "Payslips"} (${fmt.toUpperCase()})`
         : `Download ${fmt.toUpperCase()}`;
 
-    fetch("photos/logo.png")
+    fetch(((window.CompanyBranding && CompanyBranding.current()) || {}).logoUrl || 'photos/logo.png')
       .then((r) => r.blob())
       .then(
         (blob) =>
@@ -969,7 +969,7 @@
       if (fmt === "pdf") window.open(url, "_blank");
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${type}_${Date.now()}.${fmt === "pdf" ? "pdf" : "xlsx"}`;
+      a.download = ExportFilename.fromResponse(res, { report: type === 'salaryhistory' ? 'salary_history' : type === 'consolidated' ? 'consolidated_payslips' : 'payslips', ext: fmt === 'pdf' ? 'pdf' : 'xlsx' });
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1180,8 +1180,8 @@
       <div class="header-wrapper">
         <div class="className">${esc(emp.payclass_name || emp.payclass || "")}</div>
         <div class="header">
-          <h1>DEFENCE INTELLIGENCE AGENCY</h1>
-          <h2>ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY</h2>
+          <h1>${((window.CompanyBranding && CompanyBranding.current()) || {}).name || 'DEFENCE INTELLIGENCE AGENCY'}</h1>
+          <h2>${((window.CompanyBranding && CompanyBranding.current()) || {}).address || 'ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY'}</h2>
         </div>
       </div>
 
@@ -1503,8 +1503,8 @@
         <div class="header-wrapper">
           <div class="className">${emp.payclass ? esc(emp.payclass_name || "") : ""}</div>
           <div class="header">
-            <h1>DEFENCE INTELLIGENCE AGENCY</h1>
-            <h2>ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY</h2>
+            <h1>${((window.CompanyBranding && CompanyBranding.current()) || {}).name || 'DEFENCE INTELLIGENCE AGENCY'}</h1>
+            <h2>${((window.CompanyBranding && CompanyBranding.current()) || {}).address || 'ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY'}</h2>
           </div>
         </div>
 

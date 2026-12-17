@@ -3,6 +3,7 @@ const reportService = require("../../services/Reports/reportServices");
 const payslipGenService = require("../../services/Reports/payslipGenerationService");
 const { GenericExcelExporter } = require("../helpers/excel");
 const companySettings = require("../helpers/companySettings");
+const exportFilename = require("../helpers/exportFilename");
 const cbnSchedule = require("./cbnSchedule");
 const ExcelJS = require("exceljs");
 const pool = require("../../config/db");
@@ -15,6 +16,55 @@ const path = require("path");
 class ReportController extends BaseReportController {
   constructor() {
     super(); // Initialize base class
+  }
+
+  // Download name for the payslip exports. The body carries only the mapped
+  // payslips, so the period comes from them (or body.year/month) and the
+  // selection the user made comes from an optional body.filters object
+  // ({ Employee, Bank, Location, ... }).
+  _payslipFilename(req, mappedData, ext) {
+    const body = (req && req.body) || {};
+    const first = mappedData[0] || {};
+    const filters =
+      body.filters && typeof body.filters === "object" && !Array.isArray(body.filters)
+        ? body.filters
+        : mappedData.length === 1
+          ? { Employee: first.employee_id }
+          : {};
+    return exportFilename.forRequest(req, {
+      report: "payslips",
+      filters,
+      period: {
+        year: body.year || first.payroll_year,
+        month: body.month || first.payroll_month,
+      },
+      ext,
+    });
+  }
+
+  // Download name for Payments by Bank (also used for its summary/detailed
+  // and all-classes variants). Period: query year/month, else the data's.
+  _paymentsByBankFilename(req, data, filters, ext) {
+    const isMultiClass =
+      filters.allClasses === "true" || filters.allClasses === true;
+    const isSummary =
+      filters.summaryOnly === "true" || filters.summaryOnly === true;
+    const first = (isMultiClass ? data?.[0]?.data?.[0] : data?.[0]) || {};
+    return exportFilename.forRequest(req, {
+      report: "payments_by_bank",
+      ...(isMultiClass
+        ? { payrollClass: filters.specificClass || "All Classes" }
+        : {}),
+      filters: {
+        Bank: filters.bankName,
+        Type: isSummary ? "Summary" : "Detailed",
+      },
+      period: {
+        year: filters.year || first.year,
+        month: filters.month || first.month || first.month_name,
+      },
+      ext,
+    });
   }
 
   _getUniqueSheetName(baseName, tracker) {
@@ -241,9 +291,7 @@ class ReportController extends BaseReportController {
         __dirname,
         "../../templates/payslip-template.html",
       );
-      const image = await companySettings.getSettingsFromFile(
-        "./public/photos/logo.png",
-      );
+      const image = await companySettings.getSettings();
 
       console.log(`📄 Generating payslips for ${mappedData.length} employees`);
 
@@ -268,10 +316,9 @@ class ReportController extends BaseReportController {
         },
       );
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        "attachment; filename=payslips_enhanced.pdf",
+      exportFilename.setDownloadHeaders(
+        res,
+        await this._payslipFilename(req, mappedData, "pdf"),
       );
       res.send(pdfBuffer);
     } catch (error) {
@@ -299,6 +346,7 @@ class ReportController extends BaseReportController {
     try {
       const ExcelJS = require("exceljs");
       const workbook = new ExcelJS.Workbook();
+      const profile = await companySettings.getProfile();
 
       // ── Colours — taken directly from the payslip CSS ────────────────────
       const BLUE = "FF166534"; // #166534 DIA dark green — headings, section headers
@@ -661,14 +709,14 @@ class ReportController extends BaseReportController {
         // ════════════════════════════════════════════════════════════════════
         // HEADER BLOCK — mirrors .header-wrapper
         // ════════════════════════════════════════════════════════════════════
-        titleRow("DEFENCE INTELLIGENCE AGENCY", {
+        titleRow(profile.name, {
           bold: true,
           size: 16,
           fg: BLUE,
           bg: WHITE,
           height: 28,
         });
-        titleRow("ASOKORO - ABUJA - DEFENCE INTELIGENCE AGENCY", {
+        titleRow(profile.address, {
           bold: false,
           size: 11,
           fg: GREY_MID,
@@ -852,12 +900,8 @@ class ReportController extends BaseReportController {
       });
 
       // ── Send ──────────────────────────────────────────────────────────────
-      const filename = `payslips_${new Date().toISOString().split("T")[0]}.xlsx`;
-      res.setHeader(
-        "Content-Type",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      );
-      res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+      const filename = await this._payslipFilename(req, mappedData, "xlsx");
+      exportFilename.setDownloadHeaders(res, filename);
       await workbook.xlsx.write(res);
       res.end();
     } catch (error) {
@@ -933,6 +977,7 @@ class ReportController extends BaseReportController {
       }
 
       const exporter = new GenericExcelExporter();
+      await exporter.loadCompany(); // company name for the sheet headers
       const isMultiClass =
         filters.allClasses === "true" || filters.allClasses === true;
       const isSummary =
@@ -990,13 +1035,9 @@ class ReportController extends BaseReportController {
           });
         }
 
-        res.setHeader(
-          "Content-Type",
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        );
-        res.setHeader(
-          "Content-Disposition",
-          "attachment; filename=payments_by_bank_multiclass.xlsx",
+        exportFilename.setDownloadHeaders(
+          res,
+          await this._paymentsByBankFilename(req, data, filters, "xlsx"),
         );
         await workbook.xlsx.write(res);
         res.end();
@@ -1025,13 +1066,9 @@ class ReportController extends BaseReportController {
             period,
           );
 
-          res.setHeader(
-            "Content-Type",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          );
-          res.setHeader(
-            "Content-Disposition",
-            "attachment; filename=payments_by_bank_summary.xlsx",
+          exportFilename.setDownloadHeaders(
+            res,
+            await this._paymentsByBankFilename(req, data, filters, "xlsx"),
           );
           await workbook.xlsx.write(res);
           res.end();
@@ -1051,13 +1088,9 @@ class ReportController extends BaseReportController {
             sheetNameTracker,
           );
 
-          res.setHeader(
-            "Content-Type",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          );
-          res.setHeader(
-            "Content-Disposition",
-            "attachment; filename=payments_by_bank_detailed.xlsx",
+          exportFilename.setDownloadHeaders(
+            res,
+            await this._paymentsByBankFilename(req, data, filters, "xlsx"),
           );
           await workbook.xlsx.write(res);
           res.end();
@@ -1489,9 +1522,7 @@ class ReportController extends BaseReportController {
         __dirname,
         "../../templates/payments-by-bank.html",
       );
-      const image = await companySettings.getSettingsFromFile(
-        "./public/photos/logo.png",
-      );
+      const image = await companySettings.getSettings();
 
       const isMultiClass =
         filters.allClasses === "true" || filters.allClasses === true;
@@ -1610,10 +1641,9 @@ class ReportController extends BaseReportController {
         },
       );
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        "attachment; filename=payments_by_bank.pdf",
+      exportFilename.setDownloadHeaders(
+        res,
+        await this._paymentsByBankFilename(req, data, filters, "pdf"),
       );
       res.send(pdfBuffer);
     } catch (error) {
@@ -1661,6 +1691,24 @@ class ReportController extends BaseReportController {
     }
   }
 
+  // Download name for Earnings/Deductions Analysis (PDF and Excel):
+  // filters as the query sends them (payment_type, summary), period from the
+  // query, else from the data.
+  _earningsDeductionsFilename(req, data, ext) {
+    const q = (req && req.query) || {};
+    const first = (data && data[0]) || {};
+    const isSummary = q.summary === "1" || q.summary === "true";
+    return exportFilename.forRequest(req, {
+      report: "earnings_deductions",
+      filters: {
+        Element: q.payment_type,
+        Type: isSummary ? "Summary" : "Detailed",
+      },
+      period: { year: q.year || first.year, month: q.month || first.month },
+      ext,
+    });
+  }
+
   async generateEarningsDeductionsAnalysisExcel(data, filters, req, res) {
     try {
       if (!data || data.length === 0) {
@@ -1668,6 +1716,7 @@ class ReportController extends BaseReportController {
       }
 
       const exporter = new GenericExcelExporter();
+      await exporter.loadCompany(); // company name for the sheet headers
 
       // Check if it's summary or detailed mode
       const isSummary = data.length > 0 && !data[0].hasOwnProperty("his_empno");
@@ -1754,7 +1803,7 @@ class ReportController extends BaseReportController {
         await exporter.exportToResponse(
           workbook,
           res,
-          "earnings_deductions_analysis.xlsx",
+          await this._earningsDeductionsFilename(req, data, "xlsx"),
         );
       } else {
         // DETAILED MODE - Separate sheet per payment type with frozen headers
@@ -1984,13 +2033,9 @@ class ReportController extends BaseReportController {
           categoryTotals,
         );
 
-        res.setHeader(
-          "Content-Type",
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        );
-        res.setHeader(
-          "Content-Disposition",
-          "attachment; filename=earnings_deductions_detailed.xlsx",
+        exportFilename.setDownloadHeaders(
+          res,
+          await this._earningsDeductionsFilename(req, data, "xlsx"),
         );
         await workbook.xlsx.write(res);
         res.end();
@@ -2208,9 +2253,7 @@ class ReportController extends BaseReportController {
         }
       });
 
-      const image = await companySettings.getSettingsFromFile(
-        "./public/photos/logo.png",
-      );
+      const image = await companySettings.getSettings();
       const templatePath = path.join(
         __dirname,
         "../../templates/earnings-deductions.html",
@@ -2233,10 +2276,9 @@ class ReportController extends BaseReportController {
         },
       );
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename=earnings-deductions-${data[0]?.month}-${data[0]?.year}.pdf`,
+      exportFilename.setDownloadHeaders(
+        res,
+        await this._earningsDeductionsFilename(req, data, "pdf"),
       );
       res.send(pdfBuffer);
     } catch (error) {
@@ -2273,6 +2315,7 @@ class ReportController extends BaseReportController {
       }
 
       const exporter = new GenericExcelExporter();
+      await exporter.loadCompany(); // company name for the sheet headers
       const workbook = new ExcelJS.Workbook();
       workbook.creator = "Payroll System";
       workbook.created = new Date();
@@ -2501,13 +2544,13 @@ class ReportController extends BaseReportController {
         period,
       );
 
-      res.setHeader(
-        "Content-Type",
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      );
-      res.setHeader(
-        "Content-Disposition",
-        "attachment; filename=loan_analysis.xlsx",
+      exportFilename.setDownloadHeaders(
+        res,
+        await exportFilename.forRequest(req, {
+          report: "loan_analysis",
+          period: { year: filters.year, month: filters.month },
+          ext: "xlsx",
+        }),
       );
       await workbook.xlsx.write(res);
       res.end();
@@ -2690,9 +2733,7 @@ class ReportController extends BaseReportController {
       const templateContent = fs.readFileSync(templatePath, "utf8");
 
       //Load image
-      const image = await companySettings.getSettingsFromFile(
-        "./public/photos/logo.png",
-      );
+      const image = await companySettings.getSettings();
 
       // Calculate grand totals
       const grandTotals = {
@@ -2727,10 +2768,13 @@ class ReportController extends BaseReportController {
         },
       );
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        "attachment; filename=loan_analysis.pdf",
+      exportFilename.setDownloadHeaders(
+        res,
+        await exportFilename.forRequest(req, {
+          report: "loan_analysis",
+          period: { year: filters.year, month: filters.month },
+          ext: "pdf",
+        }),
       );
       res.send(pdfBuffer);
     } catch (error) {
@@ -2770,6 +2814,7 @@ class ReportController extends BaseReportController {
           data,
           res,
           filters.summaryOnly,
+          req,
         );
       } else if (format === "pdf") {
         return this.generatePaymentsDeductionsByBankPDF(data, req, res);
@@ -2782,7 +2827,31 @@ class ReportController extends BaseReportController {
     }
   }
 
-  async generatePaymentsDeductionsByBankExcel(data, res, isSummary = false) {
+  // Download name for Payments/Deductions by Bank (PDF and Excel): filters as
+  // the query sends them (bank_name, payment_type, summary), period from the
+  // query, else from the data.
+  _paydedByBankFilename(req, data, ext) {
+    const q = (req && req.query) || {};
+    const first = (data && data[0]) || {};
+    const isSummary = q.summary === "1" || q.summary === "true";
+    return exportFilename.forRequest(req, {
+      report: "payded_by_bank",
+      filters: {
+        Bank: q.bank_name,
+        Element: q.payment_type,
+        Type: isSummary ? "Summary" : "Detailed",
+      },
+      period: { year: q.year || first.year, month: q.month || first.month },
+      ext,
+    });
+  }
+
+  async generatePaymentsDeductionsByBankExcel(
+    data,
+    res,
+    isSummary = false,
+    req = null,
+  ) {
     try {
       const exporter = new GenericExcelExporter();
 
@@ -2838,7 +2907,7 @@ class ReportController extends BaseReportController {
         await exporter.exportToResponse(
           workbook,
           res,
-          "payments_deductions_by_bank_summary.xlsx",
+          await this._paydedByBankFilename(req, data, "xlsx"),
         );
       } else {
         // DETAILED REPORT
@@ -2894,7 +2963,7 @@ class ReportController extends BaseReportController {
         await exporter.exportToResponse(
           workbook,
           res,
-          "payments_deductions_by_bank_detailed.xlsx",
+          await this._paydedByBankFilename(req, data, "xlsx"),
         );
       }
     } catch (error) {
@@ -3037,9 +3106,7 @@ class ReportController extends BaseReportController {
       const templateContent = fs.readFileSync(templatePath, "utf8");
 
       //Load image
-      const image = await companySettings.getSettingsFromFile(
-        "./public/photos/logo.png",
-      );
+      const image = await companySettings.getSettings();
 
       const pdfBuffer = await this.generatePDFWithFallback(
         templatePath,
@@ -3058,10 +3125,9 @@ class ReportController extends BaseReportController {
         },
       );
 
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename=payments-by-bank-${data[0]?.month}-${data[0]?.year}.pdf`,
+      exportFilename.setDownloadHeaders(
+        res,
+        await this._paydedByBankFilename(req, data, "pdf"),
       );
       res.send(pdfBuffer);
     } catch (error) {
